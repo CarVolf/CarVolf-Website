@@ -2,7 +2,7 @@
 
 import { CircleCheck, LoaderCircle } from "lucide-react";
 import { useActionState, useEffect, useId, useRef, useSyncExternalStore } from "react";
-import { submitEnquiry } from "@/app/actions/enquiry";
+import { submitEnquiry } from "@/lib/submit-enquiry";
 import { LocationFields } from "@/components/landing/location-fields";
 import { Button } from "@/components/ui/button";
 import {
@@ -171,7 +171,7 @@ export function EnquiryForm() {
   return (
     <form
       key={`${state.attempt}-${planFromUrl ?? ""}`}
-      action={formAction} // React renders this as method="post" before hydration, so field values never reach the URL
+      action={formAction} // a client function: before hydration React renders a no-op action, so field values never reach the URL
       noValidate
       className="flex flex-col gap-6 rounded-card hairline border-ui-border-base bg-ui-bg-base p-6 md:p-8"
     >
