@@ -41,7 +41,7 @@ Spam filters in the browser: a hidden field bots fill in, a minimum fill time of
 
 **Reading enquiries:** Firebase console → Firestore → choose database `website` → `enquiries`. Delete protection is on for the database.
 
-**Email copy:** after an enquiry is saved, the browser also posts it to a Google Apps Script web app (`scripts/enquiry-email.gs`), which emails it to carvolfgarage@gmail.com with the customer's email as Reply-To. The recipient is fixed in the script, fields are checked there, and it stops at 60 emails a day so the Google account's quota (about 100 a day) is never exhausted. The email is never awaited: if it fails, the enquiry is still in Firestore. Setup is in the comment at the top of the script; put its web app URL in `NEXT_PUBLIC_ENQUIRY_EMAIL_URL` (see `.env.example`) before building. With the variable empty, no email is sent.
+**Email copy:** after an enquiry is saved, the browser also posts it to a Google Apps Script web app (`scripts/enquiry-email.gs`), which emails it to carvolfgarage@gmail.com with the customer's email as Reply-To. The recipient is fixed in the script, fields are checked there, and it stops at 60 emails a day so the Google account's quota (about 100 a day) is never exhausted. The email is never awaited: if it fails, the enquiry is still in Firestore. Setup is in the comment at the top of the script; its web app URL is in `.env.production` as `NEXT_PUBLIC_ENQUIRY_EMAIL_URL` (committed on purpose: it is public in the page anyway). Use the deployment's `/exec` URL with access *Anyone*; a `/dev` or library link won't work. With the variable empty, no email is sent. The website shows hello@carvolf.com; requests are emailed to carvolfgarage@gmail.com.
 
 ## Hosting (Firebase Hosting)
 
