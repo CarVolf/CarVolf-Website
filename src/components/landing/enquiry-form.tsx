@@ -2,7 +2,7 @@
 
 import { CircleCheck, LoaderCircle } from "lucide-react";
 import { useActionState, useEffect, useId, useRef, useSyncExternalStore } from "react";
-import { submitEnquiry } from "@/lib/submit-enquiry";
+import { preloadEnquiryForm, submitEnquiry } from "@/lib/submit-enquiry";
 import { LocationFields } from "@/components/landing/location-fields";
 import { Button } from "@/components/ui/button";
 import {
@@ -170,6 +170,7 @@ export function EnquiryForm() {
 
   return (
     <form
+      onFocusCapture={preloadEnquiryForm} // fetch the Firestore code as soon as the visitor starts filling in
       key={`${state.attempt}-${planFromUrl ?? ""}`}
       action={formAction} // a client function: before hydration React renders a no-op action, so field values never reach the URL
       noValidate

@@ -54,6 +54,23 @@ function emailCopy(enquiry: Record<string, string>) {
   });
 }
 
+const STALE_PAGE_ERROR = "This page has been updated since you opened it. Reload the page and send your details again.";
+
+/*
+ * Firestore SDK, loaded once. Started when the visitor first touches the form (preloadEnquiryForm)
+ * rather than on submit, so it is ready in time and a later deploy can't remove it from under them.
+ */
+let sdkPromise: Promise<[typeof import("firebase/firestore/lite"), typeof import("@/lib/firebase")]> | null = null;
+function loadSdk() {
+  sdkPromise ??= Promise.all([import("firebase/firestore/lite"), import("@/lib/firebase")]);
+  return sdkPromise;
+}
+export function preloadEnquiryForm() {
+  loadSdk().catch(() => {
+    sdkPromise = null; // retried on submit
+  });
+}
+
 const GENERIC_ERROR = `We couldn't send your details. Check your connection and try again, or email us at ${site.email}.`;
 
 export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Promise<EnquiryState> {
@@ -82,12 +99,20 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
   }
 
   const e = parsed.data;
+
+  let sdk: Awaited<ReturnType<typeof loadSdk>>;
   try {
-    // Loaded on submit only, so visitors who never use the form don't download the SDK.
-    const [{ addDoc, collection, serverTimestamp }, { enquiriesDb }] = await Promise.all([
-      import("firebase/firestore/lite"),
-      import("@/lib/firebase"),
-    ]);
+    sdk = await loadSdk();
+  } catch (err) {
+    // The page's code files were replaced by a newer deploy while this tab was open.
+    console.error("[enquiry] could not load the form code", err instanceof Error ? err.message : err);
+    sdkPromise = null; // allow a retry
+    return { status: "error", message: STALE_PAGE_ERROR, values: raw };
+  }
+
+  let id: string;
+  try {
+    const [{ addDoc, collection, serverTimestamp }, { enquiriesDb }] = sdk;
     const saved = await addDoc(collection(enquiriesDb(), "enquiries"), {
       name: e.name,
       mobile: e.mobile,
@@ -104,12 +129,18 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
       page: window.location.href.slice(0, 200),
       submittedAt: serverTimestamp(),
     });
-    emailCopy({ ...e, id: saved.id });
+    id = saved.id;
   } catch (err) {
     console.error("[enquiry] save failed", err instanceof Error ? err.message : err);
     return { status: "error", message: GENERIC_ERROR, values: raw };
   }
 
+  // Saved. Nothing after this point may turn the result into an error.
+  try {
+    emailCopy({ ...e, id });
+  } catch {
+    /* the enquiry is saved; the team still sees it in Firestore */
+  }
   recordSend(sends);
   return { status: "success", name: e.name };
 }
