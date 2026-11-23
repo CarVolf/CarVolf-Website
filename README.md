@@ -48,3 +48,13 @@ Setup:
 In development with no `CONTACT_SHEET_URL`, submissions are printed to the server log and the form shows success. In production with no URL, the form shows an error and the server logs why.
 
 After you edit the script, deploy a new version (**Deploy → Manage deployments → Edit → New version**). The URL stays the same.
+
+## Hosting (Firebase App Hosting)
+
+Project `carvolf-garage`, backend `carvolf-website`, region `asia-south1`. App Hosting needs the Blaze plan. Server settings are in `apphosting.yaml`.
+
+```bash
+npx -y firebase-tools@latest deploy --only apphosting
+```
+
+Contact form secrets (once the Apps Script is deployed): create them with `apphosting:secrets:set CONTACT_SHEET_URL` and `apphosting:secrets:set CONTACT_SHEET_SECRET`, uncomment the two entries in `apphosting.yaml`, then deploy again.
