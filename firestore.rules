@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// ===============================================================
+// CarVolf website: enquiries database (Firestore database "website")
+// ===============================================================
+//
+// Assumed data model
+//
+// Collection: enquiries
+// Document ID: auto-generated
+// Fields (all required, no others allowed):
+//   - name: string, 1-80 chars
+//   - mobile: string, "+91" followed by 10 digits starting 6-9
+//   - email: string, 0-120 chars (empty when not given)
+//   - garage: string, 1-120 chars
+//   - state: string, one of India's states and union territories
+//   - city: string, 1-60 chars
+//   - cityTier: "Tier 1" | "Tier 2" | "Other"
+//   - branches: "1" | "2 to 5" | "6 or more"
+//   - volume: "Under 25" | "25 to 100" | "100 to 500" | "500+"
+//   - plan: "Free" | "Professional" | "Business" | "Enterprise" | "Not sure"
+//   - demoTime: "" | "Morning" | "Afternoon" | "Evening"
+//   - message: string, 0-1000 chars
+//   - page: string, 0-200 chars (the page the form was sent from)
+//   - submittedAt: timestamp, must equal the server time of the write
+//
+// Access
+//   - Visitors to the public website (no sign-in) may CREATE one valid enquiry.
+//   - Nobody may read, update or delete through the client SDKs. The team reads entries in
+//     the Firebase console (or with the Admin SDK), which these rules do not govern.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+    function str(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+    function oneOf(v, options) {
+      return v is string && v in options;
+    }
+
+    function isValidEnquiry(d) {
+      return d.keys().hasOnly(["name", "mobile", "email", "garage", "state", "city", "cityTier",
+                               "branches", "volume", "plan", "demoTime", "message", "page", "submittedAt"])
+        && d.keys().hasAll(["name", "mobile", "email", "garage", "state", "city", "cityTier",
+                            "branches", "volume", "plan", "demoTime", "message", "page", "submittedAt"])
+        && str(d.name, 1, 80)
+        && d.mobile is string && d.mobile.matches('^\\+91[6-9][0-9]{9}$')
+        && str(d.email, 0, 120)
+        && (d.email == "" || d.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'))
+        && str(d.garage, 1, 120)
+        && oneOf(d.state, ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"])
+        && str(d.city, 1, 60)
+        && oneOf(d.cityTier, ["Tier 1", "Tier 2", "Other"])
+        && oneOf(d.branches, ["1", "2 to 5", "6 or more"])
+        && oneOf(d.volume, ["Under 25", "25 to 100", "100 to 500", "500+"])
+        && oneOf(d.plan, ["Free", "Professional", "Business", "Enterprise", "Not sure"])
+        && oneOf(d.demoTime, ["", "Morning", "Afternoon", "Evening"])
+        && str(d.message, 0, 1000)
+        && str(d.page, 0, 200)
+        && d.submittedAt == request.time;
+    }
+
+    // ---------- Enquiries: create only ----------
+    match /enquiries/{enquiryId} {
+      allow create: if isValidEnquiry(request.resource.data);
+      allow read, update, delete: if false;
+    }
+
+    // ---------- Everything else: denied ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
