@@ -32,6 +32,28 @@ function recordSend(list: number[]) {
   }
 }
 
+/*
+ * Email copy to the team (scripts/enquiry-email.gs, a Google Apps Script web app). Sent after
+ * the enquiry is saved and never awaited: the visitor's request is already safe in Firestore, so
+ * a failed email must not turn into an error on screen. Apps Script sends no CORS headers, so
+ * this is a "no-cors" request whose reply can't be read; keepalive lets it finish even if the
+ * visitor leaves the page straight away.
+ */
+const EMAIL_URL = process.env.NEXT_PUBLIC_ENQUIRY_EMAIL_URL ?? "";
+
+function emailCopy(enquiry: Record<string, string>) {
+  if (!EMAIL_URL) return;
+  fetch(EMAIL_URL, {
+    method: "POST",
+    mode: "no-cors",
+    keepalive: true,
+    headers: { "Content-Type": "text/plain;charset=utf-8" }, // a "simple" request: no CORS preflight
+    body: JSON.stringify({ enquiry }),
+  }).catch(() => {
+    /* the enquiry is saved; the team still sees it in Firestore */
+  });
+}
+
 const GENERIC_ERROR = `We couldn't send your details. Check your connection and try again, or email us at ${site.email}.`;
 
 export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Promise<EnquiryState> {
@@ -66,7 +88,7 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
       import("firebase/firestore/lite"),
       import("@/lib/firebase"),
     ]);
-    await addDoc(collection(enquiriesDb(), "enquiries"), {
+    const saved = await addDoc(collection(enquiriesDb(), "enquiries"), {
       name: e.name,
       mobile: e.mobile,
       email: e.email,
@@ -82,6 +104,7 @@ export async function submitEnquiry(_prev: EnquiryState, formData: FormData): Pr
       page: window.location.href.slice(0, 200),
       submittedAt: serverTimestamp(),
     });
+    emailCopy({ ...e, id: saved.id });
   } catch (err) {
     console.error("[enquiry] save failed", err instanceof Error ? err.message : err);
     return { status: "error", message: GENERIC_ERROR, values: raw };
