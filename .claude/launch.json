@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "website", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3100 },
+    { "name": "dashboard-db", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "../CarVolf", "run", "db:local"], "port": 5433 },
+    { "name": "dashboard", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "../CarVolf", "run", "dev"], "port": 3000 }
+  ]
+}

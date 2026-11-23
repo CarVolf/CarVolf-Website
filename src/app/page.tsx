@@ -1,0 +1,507 @@
+import {
+  ArrowRight,
+  Building2,
+  Clock,
+  CalendarCheck,
+  ClipboardCheck,
+  ClipboardList,
+  FileText,
+  Gauge,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Package,
+  Phone,
+  QrCode,
+  ReceiptIndianRupee,
+  RotateCcw,
+  ShieldCheck,
+  Tablet,
+  Truck,
+  Users,
+  Wallet,
+} from "lucide-react";
+import { Logo } from "@/components/brand/logo";
+import { EnquiryForm } from "@/components/landing/enquiry-form";
+import { DashboardPreview } from "@/components/landing/dashboard-preview";
+import { Pricing } from "@/components/landing/pricing";
+import {
+  CheckInMock,
+  EstimateMock,
+  FloatChip,
+  GatePassMock,
+  InventoryMock,
+  InvoiceMock,
+  RolesMock,
+} from "@/components/landing/product-mocks";
+import { enter, reveal } from "@/components/landing/reveal-props";
+import { idx, Marquee, RollLabel, ShimmerText } from "@/components/landing/motion";
+import { NAV, SiteHeader } from "@/components/landing/site-header";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { appLink, GST_RATE, isShown, site, whatsappLink } from "@/config/site";
+import { cn } from "@/lib/utils";
+
+const FACTS = [
+  { value: "7 stages", label: "Check-in to gate pass, one Job ID" },
+  { value: "CGST · SGST · IGST", label: "GST invoices with UPI QR" },
+  { value: "8 roles", label: "Each person sees only their work" },
+  { value: "Phone · Tablet · Desk", label: "Built for the counter and the bay" },
+];
+
+const JOURNEY = [
+  { icon: CalendarCheck, title: "Check-In", body: "Customer, vehicle, odometer, fuel and complaints. A Job ID is issued." },
+  { icon: ClipboardList, title: "Inspection", body: "Checklist with findings that feed straight into the estimate." },
+  { icon: FileText, title: "Estimate", body: "Parts and labour, versioned, approved or declined by the customer." },
+  { icon: Gauge, title: "Job Sheet", body: "Assigned to a technician and bay. Parts are reserved from stock." },
+  { icon: ClipboardCheck, title: "Quality Control", body: "Pass, or send back for rework with a reason on record." },
+  { icon: ReceiptIndianRupee, title: "Invoice", body: "GST invoice from the job, with payments recorded against it." },
+  { icon: Truck, title: "Delivery", body: "Checklist, customer OTP and a gate pass the guard scans." },
+];
+
+const FEATURES = [
+  { icon: CalendarCheck, title: "Check-In and Job IDs", body: "One Job ID follows the car through every stage, every print and every payment." },
+  { icon: FileText, title: "Estimates With Versions", body: "Revise an estimate without losing the old one. The customer's decision is recorded." },
+  { icon: Gauge, title: "Job Sheets", body: "Technicians open their own jobs on a tablet and update progress from the bay." },
+  { icon: ClipboardCheck, title: "Quality Control", body: "A QC step before billing, with rework sent back to the same job sheet." },
+  { icon: RotateCcw, title: "RWR Tracking", body: "Repairs the customer declined are kept, followed up and quoted again." },
+  { icon: ReceiptIndianRupee, title: "GST Invoices", body: "CGST and SGST or IGST by place of supply, financial-year numbering, UPI QR." },
+  { icon: Wallet, title: "Payments and Outstanding", body: "Part payments, Pay Later, receipts and an ageing view of who owes what." },
+  { icon: Package, title: "Inventory", body: "Per-branch stock with a full ledger, reorder levels, suppliers and purchase orders." },
+  { icon: QrCode, title: "Vehicle QR History", body: "A QR sticker on the car opens its service history for the customer." },
+  { icon: Users, title: "Staff and Roles", body: "Eight ready-made roles with view, create, edit, delete and export rights." },
+  { icon: Building2, title: "Branches", body: "Switch between branches. Owners see all of them, staff see their own." },
+  { icon: ShieldCheck, title: "Activity Log", body: "Every change records who made it and when, for invoices, stock and jobs." },
+];
+
+const FAQ = [
+  {
+    q: "Does it work on a tablet in the workshop?",
+    a: "Yes. Screens are designed for phones, tablets and desktops. Job sheet, QC and gate screens use larger controls for use in the bay.",
+  },
+  {
+    q: "Can I bill with GST?",
+    a: "Yes. Invoices apply CGST and SGST or IGST by place of supply, use financial-year numbering, and carry a UPI QR. A payment memo is available for non-GST sales.",
+  },
+  {
+    q: "Can a technician see invoices or prices?",
+    a: "Only if you allow it. Every role has its own rights per module, and technicians land straight on Job Sheets after signing in.",
+  },
+  {
+    q: "We have more than one branch. Does stock stay separate?",
+    a: "Yes. Stock is held per branch with its own ledger. The Business plan covers up to five branches; Enterprise has no limit.",
+  },
+  {
+    q: "Can we try it before paying?",
+    a: "Yes. The Free plan runs the full check-in to delivery loop for one branch, two staff and 25 vehicles a month.",
+  },
+];
+
+function SectionIntro({ eyebrow, title, body, center }: { eyebrow: string; title: string; body?: string; center?: boolean }) {
+  return (
+    <div className={cn("flex max-w-2xl flex-col gap-4", center && "mx-auto items-center text-center")} {...reveal()}>
+      <p className="eyebrow text-ui-fg-interactive">{eyebrow}</p>
+      <h2 className="rise-on-scroll display-lg text-balance text-ui-fg-base">{title}</h2>
+      {body ? <p className="lead text-pretty text-ui-fg-subtle">{body}</p> : null}
+    </div>
+  );
+}
+
+function FeatureRow({
+  eyebrow,
+  title,
+  body,
+  points,
+  mock,
+  flip,
+}: {
+  eyebrow: string;
+  title: string;
+  body: string;
+  points: string[];
+  mock: React.ReactNode;
+  flip?: boolean;
+}) {
+  return (
+    <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+      <div className={cn("flex flex-col gap-6", flip && "lg:order-2")}>
+        <SectionIntro eyebrow={eyebrow} title={title} body={body} />
+        <ul data-stagger="" className="flex flex-col gap-3">
+          {points.map((p, i) => (
+            <li key={p} style={idx(i)} className="flex gap-3 txt-medium text-ui-fg-base">
+              <ArrowRight aria-hidden className="mt-0.5 size-4 shrink-0 text-ui-fg-interactive" />
+              {p}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className={cn("relative rounded-island bg-ui-bg-subtle p-5 sm:p-10", flip && "lg:order-1")} {...reveal(150)}>
+        <div className="parallax">{mock}</div>
+      </div>
+    </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <>
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-control bg-ui-bg-base px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
+      <SiteHeader />
+
+      <main id="main">
+        {/* Hero */}
+        <section id="top" className="px-2 pt-2 sm:px-5 sm:pt-5">
+          <div className="relative isolate overflow-hidden rounded-island">
+            <div aria-hidden className="hero-panel absolute inset-x-0 top-0 -z-10 h-[78%] rounded-island bg-ui-bg-highlight" />
+            <div className="mx-auto flex max-w-7xl flex-col items-center gap-8 px-4 pt-16 pb-10 text-center sm:pt-24 md:px-8">
+              <div {...enter()}>
+                <Badge color="blue" className="h-7 px-3 txt-compact-small-plus">
+                  <ShimmerText>For car service garages in India</ShimmerText>
+                </Badge>
+              </div>
+              <h1 className="display-xl max-w-4xl text-balance text-ui-fg-base" {...enter(60)}>
+                Run Your Garage From <span className="whitespace-nowrap">Check-In</span> to Gate Pass
+              </h1>
+              <p className="lead max-w-2xl text-pretty text-ui-fg-subtle" {...enter(120)}>
+                Job cards, estimates, quality checks, GST invoices, parts stock and staff, in one system your front
+                desk, workshop and accounts use together.
+              </p>
+              <div className="flex flex-wrap justify-center gap-3" {...enter(180)}>
+                <a href="#contact" className={buttonVariants({ size: "large" })}>
+                  <RollLabel>Book a Demo</RollLabel>
+                </a>
+                <a href="#pricing" className={buttonVariants({ variant: "secondary", size: "large" })}>
+                  <RollLabel>See Pricing</RollLabel>
+                </a>
+              </div>
+              <div className="mt-6 w-full max-w-6xl text-left" {...enter(240)}>
+                <DashboardPreview />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Facts strip */}
+        <section aria-label="At a glance" className="mx-auto max-w-7xl px-4 pt-6 pb-24 md:px-8">
+          <dl data-stagger="inner" className="grid grid-cols-2 gap-px overflow-hidden rounded-card hairline border-ui-border-base bg-ui-border-base lg:grid-cols-4">
+            {FACTS.map((f, i) => (
+              <div key={f.value} style={idx(i)} className="flex flex-col gap-1 bg-ui-bg-base p-5 sm:p-6">
+                <dt className="txt-compact-small text-ui-fg-muted">{f.label}</dt>
+                <dd className="order-first text-lg font-semibold text-ui-fg-base sm:text-xl">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-6" {...reveal(100)}>
+            <Marquee
+              label="Modules included"
+              items={FEATURES.map((f) => (
+                <span
+                  key={f.title}
+                  className="flex h-10 items-center gap-2 rounded-control hairline border-ui-border-base bg-ui-bg-subtle px-3.5 txt-compact-medium-plus whitespace-nowrap text-ui-fg-subtle"
+                >
+                  <f.icon aria-hidden className="size-4 text-ui-fg-icon" />
+                  {f.title}
+                </span>
+              ))}
+            />
+          </div>
+        </section>
+
+        {/* Service journey */}
+        <section id="workflow" className="mx-auto flex max-w-7xl flex-col gap-12 px-4 pb-28 md:px-8">
+          <SectionIntro
+            center
+            eyebrow="How It Works"
+            title="One Job ID, Seven Stages"
+            body="Each stage hands the car to the next with nothing typed twice. Inspections become estimates, approved estimates become job sheets, passed jobs become invoices."
+          />
+          <div className="relative" {...reveal(100)}>
+          <div aria-hidden className="progress-line absolute inset-x-0 top-0 z-10 h-0.5 rounded-card bg-ui-bg-interactive" />
+          <ol data-stagger="inner" className="grid gap-px overflow-hidden rounded-card hairline border-ui-border-base bg-ui-border-base sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+            {JOURNEY.map((s, i) => (
+              <li
+                key={s.title}
+                style={idx(i)}
+                className={cn("flex flex-col gap-3 bg-ui-bg-base p-5 transition-colors duration-[180ms] hover:bg-ui-bg-subtle", i === JOURNEY.length - 1 && "sm:col-span-2 xl:col-span-1")}
+              >
+                <div className="flex items-center justify-between">
+                  <s.icon aria-hidden className="size-6 text-ui-fg-base" />
+                  <span className="txt-compact-xsmall-plus txt-numeric text-ui-fg-muted">0{i + 1}</span>
+                </div>
+                <h3 className="h3-core text-ui-fg-base">{s.title}</h3>
+                <p className="txt-small text-ui-fg-subtle">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+          </div>
+        </section>
+
+        {/* Feature rows */}
+        <section id="features" className="mx-auto flex max-w-7xl flex-col gap-28 px-4 pb-28 md:px-8">
+          <FeatureRow
+            eyebrow="Front Desk"
+            title="Check In a Car in Under a Minute"
+            body="Search the customer by mobile number or registration. Their vehicles, past visits and pending repairs come up with them."
+            points={[
+              "Odometer, fuel level, belongings and complaints captured at the counter",
+              "Inspection checklist findings carry into the estimate",
+              "The customer approves or declines each estimate version, and declined work is kept for follow-up",
+            ]}
+            mock={
+              <>
+                <CheckInMock />
+                <FloatChip label="Pending repairs" value="2 from last visit" className="-top-4 right-6" />
+              </>
+            }
+          />
+          <FeatureRow
+            flip
+            eyebrow="Workshop"
+            title="Estimates That Turn Into Work"
+            body="An approved estimate becomes a job sheet with its parts reserved. Shortages raise a purchase order from the same screen."
+            points={[
+              "Assign technicians and bays, and see what each bay is working on",
+              "Parts issued to a job leave stock through the ledger, never by hand",
+              "Quality control before billing, with rework recorded against the job",
+            ]}
+            mock={
+              <>
+                <EstimateMock />
+                <FloatChip label="Parts reserved" value="3 of 3 in stock" className="-bottom-4 left-6" delay={1.5} />
+              </>
+            }
+          />
+          <FeatureRow
+            eyebrow="Accounts"
+            title="GST Billing That Matches the Job"
+            body="The invoice is built from the job sheet, so nothing done in the bay is missed on the bill."
+            points={[
+              "CGST and SGST or IGST by place of supply, with HSN and SAC codes",
+              "Financial-year invoice numbers with no gaps, and void and reissue with a reason",
+              "UPI QR on every invoice, part payments, Pay Later and outstanding ageing",
+            ]}
+            mock={
+              <>
+                <InvoiceMock />
+                <FloatChip label="Outstanding over 30 days" value="₹18,400" className="-top-4 right-6" delay={0.8} />
+              </>
+            }
+          />
+          <FeatureRow
+            flip
+            eyebrow="Store"
+            title="Know What Is on the Shelf"
+            body="Stock is kept per branch with a ledger for every movement: received, reserved, issued or adjusted."
+            points={[
+              "Reorder levels per part, with low and out-of-stock lists",
+              "Purchase orders to suppliers with partial receipt",
+              "Counter sales billed from the same stock",
+            ]}
+            mock={
+              <>
+                <InventoryMock />
+                <FloatChip label="Below reorder level" value="3 parts" className="-bottom-4 right-6" delay={2.2} />
+              </>
+            }
+          />
+          <FeatureRow
+            eyebrow="Delivery"
+            title="Release Only What Is Paid For"
+            body="The gate pass is issued after the delivery checklist and the customer's OTP. The guard scans it before the car leaves."
+            points={[
+              "Delivery checklist so nothing is handed over without a check",
+              "One-time code from the customer confirms the handover",
+              "Gate view for the security desk on any phone",
+            ]}
+            mock={<GatePassMock />}
+          />
+          <FeatureRow
+            flip
+            eyebrow="Team"
+            title="The Right Screen for Every Person"
+            body="Each role opens on its own work. Technicians start on Job Sheets, accountants on invoices, owners on the Overview."
+            points={[
+              "Eight role templates you can edit per garage",
+              "View, create, edit, delete and export rights for each module",
+              "Staff without a login, such as drivers and helpers, can still be assigned work",
+            ]}
+            mock={
+              <>
+                <RolesMock />
+                <FloatChip label="Signed in on" value="Workshop tablet" className="-top-4 left-6" delay={1.1} />
+              </>
+            }
+          />
+        </section>
+
+        {/* All modules */}
+        <section aria-labelledby="modules-title" className="bg-ui-bg-subtle py-24">
+          <div className="mx-auto flex max-w-7xl flex-col gap-12 px-4 md:px-8">
+            <div className="flex max-w-2xl flex-col gap-4" {...reveal()}>
+              <p className="eyebrow text-ui-fg-interactive">Everything Included</p>
+              <h2 id="modules-title" className="rise-on-scroll display-lg text-balance text-ui-fg-base">
+                Built Around How a Garage Works
+              </h2>
+            </div>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {FEATURES.map((f, i) => (
+                <li
+                  key={f.title}
+                  className="lift flex flex-col gap-3 rounded-card hairline border-ui-border-base bg-ui-bg-base p-6"
+                  {...reveal((i % 3) * 80)}
+                >
+                  <f.icon aria-hidden className="size-6 text-ui-fg-base" />
+                  <h3 className="h3-core text-ui-fg-base">{f.title}</h3>
+                  <p className="txt-small text-ui-fg-subtle">{f.body}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="flex items-center gap-2 txt-compact-small text-ui-fg-subtle" {...reveal()}>
+              <Tablet aria-hidden className="size-4 text-ui-fg-icon" />
+              Works in the browser on phones, tablets and computers. Nothing to install.
+            </p>
+          </div>
+        </section>
+
+        {/* Pricing */}
+        <section id="pricing" className="mx-auto flex max-w-7xl flex-col gap-12 px-4 py-28 md:px-8">
+          <SectionIntro
+            center
+            eyebrow="Pricing"
+            title="Plans for One Bay or Many Branches"
+            body="Every plan includes the full service loop from check-in to delivery. Upgrade when you add staff, branches or modules."
+          />
+          <Pricing />
+          <p className="text-center txt-compact-small text-ui-fg-muted">Prices per garage, including {GST_RATE}% GST.</p>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="mx-auto grid max-w-7xl gap-10 px-4 pb-28 md:px-8 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+          <SectionIntro eyebrow="FAQ" title="Questions Garages Ask" />
+          <div className="rounded-card hairline border-ui-border-base" {...reveal(100)}>
+            {FAQ.map((f) => (
+              <details key={f.q} className="smooth group hairline-b border-ui-border-base last:border-b-0">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 txt-compact-large-plus text-ui-fg-base [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <span
+                    aria-hidden
+                    className="relative size-4 shrink-0 before:absolute before:inset-x-0 before:top-1/2 before:h-[1.5px] before:-translate-y-1/2 before:bg-ui-fg-subtle after:absolute after:inset-y-0 after:left-1/2 after:w-[1.5px] after:-translate-x-1/2 after:bg-ui-fg-subtle after:transition-transform after:duration-[180ms] group-open:after:scale-y-0"
+                  />
+                </summary>
+                <p className="max-w-2xl px-5 pb-5 txt-medium text-ui-fg-subtle">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* Call to action */}
+        <section className="px-2 pb-24 sm:px-5">
+          <div className="scale-in mx-auto flex max-w-7xl flex-col items-center gap-6 rounded-island bg-ui-sidebar-bg px-6 py-16 text-center sm:py-20" {...reveal()}>
+            <Logo variant="light" className="w-36" />
+            <h2 className="display-lg max-w-3xl text-balance text-ui-fg-on-color">See Your Own Garage Running on CarVolf</h2>
+            <p className="lead max-w-xl text-ui-sidebar-fg">
+              A 30-minute walkthrough with your services and vehicle mix, from check-in to the gate pass.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <a href="#contact" className={buttonVariants({ size: "large" })}>
+                <RollLabel>Book a Demo</RollLabel>
+              </a>
+              {isShown(site.whatsapp) ? (
+                <a
+                  href={whatsappLink("Hi, I'd like to know more about CarVolf Garage.")}
+                  className={cn(
+                    buttonVariants({ size: "large", variant: "secondary" }),
+                    "border-ui-sidebar-divider bg-transparent text-ui-sidebar-fg-strong hover:bg-ui-sidebar-hover",
+                  )}
+                >
+                  <MessageCircle aria-hidden />
+                  Message on WhatsApp
+                </a>
+              ) : null}
+            </div>
+          </div>
+        </section>
+
+        {/* Contact: enquiry form and business details */}
+        <section id="contact" className="mx-auto grid max-w-7xl items-start gap-10 px-4 pb-24 md:px-8 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+          <div className="flex flex-col gap-8 lg:sticky lg:top-24">
+            <SectionIntro
+              eyebrow="Contact"
+              title="Talk to Us"
+              body="Questions about plans, setup or moving your records from another system. Send your details and we will set up a demo."
+            />
+            <dl className="flex flex-col rounded-card hairline border-ui-border-base" {...reveal(100)}>
+              {[
+                { icon: Mail, label: "Email", value: site.email, href: isShown(site.email) ? `mailto:${site.email}` : undefined },
+                { icon: Phone, label: "Phone", value: site.phone, href: isShown(site.phone) ? `tel:${site.phone.replace(/\s/g, "")}` : undefined },
+                { icon: MessageCircle, label: "WhatsApp", value: site.whatsapp && `+${site.whatsapp}`, href: isShown(site.whatsapp) ? whatsappLink("Hi") : undefined },
+                { icon: MapPin, label: "Office", value: site.address },
+                { icon: Clock, label: "Hours", value: site.hours },
+              ]
+                .filter((c) => c.value !== "")
+                .map((c) => (
+                <div key={c.label} className="flex items-start gap-3 hairline-b border-ui-border-base px-5 py-4 last:border-b-0">
+                  <c.icon aria-hidden className="mt-0.5 size-5 shrink-0 text-ui-fg-icon" />
+                  <div className="flex min-w-0 flex-col">
+                    <dt className="txt-compact-xsmall text-ui-fg-muted">{c.label}</dt>
+                    <dd className="txt-compact-medium-plus break-words text-ui-fg-base">
+                      {c.href ? (
+                        <a href={c.href} className="text-ui-fg-interactive underline-offset-4 hover:underline">
+                          {c.value}
+                        </a>
+                      ) : (
+                        c.value
+                      )}
+                    </dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div {...reveal(150)}>
+            <EnquiryForm />
+          </div>
+        </section>
+      </main>
+
+      <footer className="hairline-t border-ui-border-base">
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-12 md:flex-row md:items-start md:justify-between md:px-8">
+          <div className="flex max-w-sm flex-col gap-3">
+            <Logo className="w-32 dark:hidden" />
+            <Logo variant="light" className="hidden w-32 dark:block" />
+            <p className="txt-small text-ui-fg-subtle">{site.tagline}.</p>
+          </div>
+          <nav aria-label="Footer">
+            <ul className="grid grid-cols-2 gap-x-10 gap-y-2 sm:grid-cols-3">
+              {NAV.map((n) => (
+                <li key={n.href}>
+                  <a href={n.href} className="txt-compact-small text-ui-fg-subtle hover:text-ui-fg-base">
+                    {n.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a href={appLink()} target="_blank" rel="noopener noreferrer" className="txt-compact-small text-ui-fg-subtle hover:text-ui-fg-base">
+                  Garage Login<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <div className="hairline-t border-ui-border-base">
+          <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-5 txt-compact-xsmall text-ui-fg-muted sm:flex-row sm:justify-between md:px-8">
+            <p>
+              © {new Date().getFullYear()} {site.company || site.name}
+            </p>
+            {site.gstin ? <p>GSTIN {site.gstin}</p> : null}
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+}

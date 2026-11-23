@@ -1,0 +1,81 @@
+import { Menu } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
+import { RollLabel } from "@/components/landing/motion";
+import { buttonVariants } from "@/components/ui/button";
+import { appLink } from "@/config/site";
+import { cn } from "@/lib/utils";
+
+export const NAV = [
+  { href: "#features", label: "Features" },
+  { href: "#workflow", label: "How It Works" },
+  { href: "#pricing", label: "Pricing" },
+  { href: "#faq", label: "FAQ" },
+  { href: "#contact", label: "Contact" },
+];
+
+export function SiteHeader() {
+  return (
+    <header className="sticky top-0 z-30 hairline-b border-ui-border-base bg-ui-bg-base">
+      <div aria-hidden className="scroll-progress pointer-events-none absolute inset-x-0 bottom-0 hidden h-0.5 bg-ui-bg-interactive" />
+      <div className="mx-auto flex h-18 max-w-7xl items-center gap-6 px-4 md:px-8">
+        <a href="#top" aria-label="CarVolf Garage home" className="shrink-0 rounded-inner">
+          <Logo eager className="w-32 dark:hidden" />
+          <Logo eager variant="light" className="hidden w-32 dark:block" />
+        </a>
+
+        <nav aria-label="Main" className="hidden flex-1 justify-center lg:flex">
+          <ul className="flex items-center gap-1">
+            {NAV.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  className="group/nav rounded-control px-3 py-2 txt-compact-medium-plus text-ui-fg-subtle transition-colors duration-[120ms] ease-standard hover:text-ui-fg-base"
+                >
+                  <span className="draw-underline pb-0.5">{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <a href={appLink()} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "transparent" }), "hidden sm:inline-flex")}>
+            Garage Login<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <a href="#contact" className={buttonVariants({ variant: "primary" })}>
+            <RollLabel>Book a Demo</RollLabel>
+          </a>
+
+          {/* Phone and tablet menu: native disclosure, works without JS. */}
+          <details className="group relative lg:hidden">
+            <summary
+              aria-label="Open menu"
+              className={cn(buttonVariants({ variant: "secondary", size: "icon" }), "list-none [&::-webkit-details-marker]:hidden")}
+            >
+              <Menu aria-hidden />
+            </summary>
+            <nav
+              aria-label="Main"
+              className="absolute right-0 mt-2 w-56 rounded-menu hairline border-ui-border-base bg-ui-bg-base p-1.5 shadow-elevation-flyout"
+            >
+              <ul>
+                {NAV.map((item) => (
+                  <li key={item.href}>
+                    <a href={item.href} className="flex h-10 items-center rounded-inner px-3 txt-compact-medium text-ui-fg-base hover:bg-ui-bg-base-hover">
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+                <li className="sm:hidden">
+                  <a href={appLink()} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center rounded-inner px-3 txt-compact-medium text-ui-fg-base hover:bg-ui-bg-base-hover">
+                    Garage Login<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+  );
+}

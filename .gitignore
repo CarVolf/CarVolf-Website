@@ -1,0 +1,13 @@
+# dependencies and build output
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+
+# secrets: only .env.example is committed
+.env
+.env*.local
+
+# OS
+.DS_Store
