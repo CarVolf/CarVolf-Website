@@ -31,30 +31,35 @@ All contact details are in `src/config/site.ts`. Values starting with `TODO` are
 
 ## Contact form
 
-The Book a Demo form (`src/components/landing/enquiry-form.tsx`) posts to a server action (`src/app/actions/enquiry.ts`). The action validates the form with the schema in `src/lib/enquiry.ts`, then appends a row to a Google Sheet through a small Apps Script web app. The Sheet URL and secret stay on the server and never reach the browser.
+The Book a Demo form (`src/components/landing/enquiry-form.tsx`) validates with the schema in `src/lib/enquiry.ts`, then `src/lib/submit-enquiry.ts` posts the row from the browser straight to a Google Apps Script web app, which appends it to a Google Sheet. The site is a static export (no server), so the script URL is public by design. The script (`docs/google-apps-script.gs`) therefore checks every row again itself.
 
 State and City: State is chosen first. City lists only that state's Tier 1 and Tier 2 cities (Government of India HRA classification: X cities are Tier 1, Y cities are Tier 2), plus Other City for typing any other name. The list is in `src/lib/locations.ts`, and state names match the dashboard's location master. The Sheet gets State, City and a City Tier column (Tier 1, Tier 2 or Other).
 
-Spam filters: a hidden field bots fill in, a minimum fill time of 3 seconds, and a rate limit of 5 submissions per 10 minutes per IP. The rate limit is in memory, so on a serverless host it applies per instance. Cells starting with `=`, `+`, `-` or `@` are stored as text, so the Sheet never runs them as formulas.
+Spam filters:
+- In the browser: a hidden field bots fill in, a minimum fill time of 3 seconds, and at most 3 sends per 10 minutes per browser.
+- In the script: the hidden field again, required fields and the mobile format, length caps, and at most 30 rows per 10 minutes across all visitors.
+- Cells starting with `=`, `+`, `-` or `@` are stored as text, so the Sheet never runs them as formulas.
+
+Apps Script sends no CORS headers, so the browser posts in `no-cors` mode and can't read the reply: a request that leaves the browser shows success, and only network failures show an error. Rows the script refuses are dropped silently. Check the Sheet after launch.
 
 Setup:
 
 1. Create a Google Sheet that only your team can open (it will hold customers' names and mobile numbers).
 2. In the Sheet, open **Extensions → Apps Script**, replace the code with `docs/google-apps-script.gs` and save.
-3. Generate a secret (`openssl rand -hex 32`). In Apps Script go to **Project Settings → Script Properties** and add `CONTACT_SHEET_SECRET` with that value.
-4. **Deploy → New deployment → Web app**, with *Execute as: Me* and *Who has access: Anyone*. Authorise it, then copy the web app URL (it ends in `/exec`).
-5. Copy `.env.example` to `.env.local` (or set the variables on the host): `CONTACT_SHEET_URL` = the web app URL, `CONTACT_SHEET_SECRET` = the same secret. Restart the server.
+3. **Deploy → New deployment → Web app**, with *Execute as: Me* and *Who has access: Anyone*. Authorise it, then copy the web app URL (it ends in `/exec`).
+4. Put it in `.env.local` as `NEXT_PUBLIC_CONTACT_SHEET_URL` (see `.env.example`), then build and deploy. The URL is built into the page, so changing it needs a new build.
 
-In development with no `CONTACT_SHEET_URL`, submissions are printed to the server log and the form shows success. In production with no URL, the form shows an error and the server logs why.
+In development with no URL, submissions are printed to the browser console and the form shows success. In a production build with no URL, the form shows an error.
 
 After you edit the script, deploy a new version (**Deploy → Manage deployments → Edit → New version**). The URL stays the same.
 
-## Hosting (Firebase App Hosting)
+## Hosting (Firebase Hosting)
 
-Project `carvolf-garage`, backend `carvolf-website`, region `asia-south1`. App Hosting needs the Blaze plan. Server settings are in `apphosting.yaml`.
+Project `carvolf-garage`, site https://carvolf-garage.web.app, on the free Spark plan. `next build` writes the static site to `out/`; Firebase Hosting serves it with the security headers in `firebase.json`.
 
 ```bash
-npx -y firebase-tools@latest deploy --only apphosting
+npm run build
+npx -y firebase-tools@latest deploy --only hosting --project carvolf-garage
 ```
 
-Contact form secrets (once the Apps Script is deployed): create them with `apphosting:secrets:set CONTACT_SHEET_URL` and `apphosting:secrets:set CONTACT_SHEET_SECRET`, uncomment the two entries in `apphosting.yaml`, then deploy again.
+Roll back from the Firebase console: **Hosting → Release history → Roll back**.
