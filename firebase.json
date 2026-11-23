@@ -1,0 +1,7 @@
+{
+  "apphosting": {
+    "backendId": "carvolf-website",
+    "rootDir": "/",
+    "ignore": ["node_modules", ".git", ".next", ".claude", "firebase-debug.log", "firebase-debug.*.log"]
+  }
+}

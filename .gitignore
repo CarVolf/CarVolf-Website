@@ -11,3 +11,7 @@ next-env.d.ts
 
 # OS
 .DS_Store
+
+# Firebase local state
+.firebase
+firebase-debug*.log
