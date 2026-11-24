@@ -126,7 +126,7 @@ const FAQ = [
   },
   {
     q: "Can we try it before paying?",
-    a: "Yes. The Free plan runs the full check-in to delivery loop for one branch, two staff and 25 vehicles a month.",
+    a: "Yes. The Free plan runs the full check-in to delivery loop for one branch, five staff (not counting the Garage Admin) and 30 vehicles a month.",
   },
 ];
 

@@ -48,7 +48,7 @@ export const plans = [
     monthly: 0,
     yearly: 0,
     blurb: "For a single bay trying CarVolf on real jobs.",
-    limits: ["1 branch", "2 staff", "25 vehicles a month"],
+    limits: ["1 branch", "5 staff (plus the Garage Admin)", "30 vehicles a month"],
     includes: ["Check-in to delivery", "Job sheets and estimates", "GST invoices and payments", "Customers and vehicles"],
   },
   {
