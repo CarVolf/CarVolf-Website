@@ -491,32 +491,31 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="hairline-t border-ui-border-base">
+      <footer className="bg-ui-bg-interactive text-ui-fg-on-color">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-12 md:flex-row md:items-start md:justify-between md:px-8">
           <div className="flex max-w-sm flex-col gap-3">
-            <Logo className="w-32 dark:hidden" />
-            <Logo variant="light" className="hidden w-32 dark:block" />
-            <p className="txt-small text-ui-fg-subtle">{site.tagline}.</p>
+            <Logo variant="light" className="w-32" />
+            <p className="txt-small">{site.tagline}.</p>
           </div>
           <nav aria-label="Footer">
             <ul className="grid grid-cols-2 gap-x-10 gap-y-2 sm:grid-cols-3">
               {NAV.map((n) => (
                 <li key={n.href}>
-                  <a href={n.href} className="txt-compact-small text-ui-fg-subtle hover:text-ui-fg-base">
+                  <a href={n.href} className="txt-compact-small underline-offset-4 hover:underline">
                     {n.label}
                   </a>
                 </li>
               ))}
               <li>
-                <a href={appLink()} target="_blank" rel="noopener noreferrer" className="txt-compact-small text-ui-fg-subtle hover:text-ui-fg-base">
+                <a href={appLink()} target="_blank" rel="noopener noreferrer" className="txt-compact-small underline-offset-4 hover:underline">
                   Garage Login<span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
             </ul>
           </nav>
         </div>
-        <div className="hairline-t border-ui-border-base">
-          <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-5 txt-compact-xsmall text-ui-fg-muted sm:flex-row sm:justify-between md:px-8">
+        <div className="border-t border-white/25">
+          <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-5 txt-compact-xsmall sm:flex-row sm:justify-between md:px-8">
             <p>
               © {new Date().getFullYear()} {site.company || site.name}
             </p>
