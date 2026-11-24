@@ -3,6 +3,7 @@ import {
   Building2,
   Clock,
   CalendarCheck,
+  CircleCheck,
   ClipboardCheck,
   ClipboardList,
   FileText,
@@ -67,10 +68,10 @@ const JOURNEY = [
   { icon: CalendarCheck, title: "Check-In", body: "Customer, vehicle, odometer, fuel and complaints. A Job ID is issued." },
   { icon: ClipboardList, title: "Inspection", body: "Checklist with findings that feed straight into the estimate." },
   { icon: FileText, title: "Estimate", body: "Parts and labour, versioned, approved or declined by the customer." },
-  { icon: Gauge, title: "Job Sheet", body: "Assigned to a technician and bay. Parts are reserved from stock." },
-  { icon: ClipboardCheck, title: "Quality Control", body: "Pass, or send back for rework with a reason on record." },
-  { icon: ReceiptIndianRupee, title: "Invoice", body: "GST invoice from the job, with payments recorded against it." },
-  { icon: Truck, title: "Delivery", body: "Checklist, customer OTP and a gate pass the guard scans." },
+  { icon: Gauge, title: "Job Card", body: "Assigned to a technician and bay, with parts reserved and a quality check before it closes." },
+  { icon: Wallet, title: "Payments", body: "GST invoice from the job card, paid in full, in parts or on Pay Later." },
+  { icon: Truck, title: "Ready to Deliver", body: "Delivery checklist, customer OTP and a gate pass the guard scans." },
+  { icon: CircleCheck, title: "Completed Jobs", body: "Closed jobs stay on the vehicle's history with the invoice and payments." },
 ];
 
 const FEATURES = [
@@ -234,7 +235,7 @@ export default function Home() {
             center
             eyebrow="How It Works"
             title="One Job ID, Seven Stages"
-            body="Each stage hands the car to the next with nothing typed twice. Inspections become estimates, approved estimates become job sheets, passed jobs become invoices."
+            body="Each stage hands the car to the next with nothing typed twice. Inspections become estimates, approved estimates become job cards, and paid jobs are released at the gate."
           />
           <div className="relative" {...reveal(100)}>
           <div aria-hidden className="progress-line absolute inset-x-0 top-0 z-10 h-0.5 rounded-card bg-ui-bg-interactive" />
