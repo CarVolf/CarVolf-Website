@@ -446,10 +446,10 @@ export default function Home() {
 
         {/* Call to action */}
         <section className="px-2 pb-24 sm:px-5">
-          <div className="scale-in mx-auto flex max-w-7xl flex-col items-center gap-6 rounded-island bg-(--gh-navy) px-6 py-16 text-center sm:py-20" {...reveal()}>
+          <div className="scale-in mx-auto flex max-w-7xl flex-col items-center gap-6 rounded-island bg-(--gh-grey-900) px-6 py-16 text-center sm:py-20" {...reveal()}>
             <Logo variant="light" className="w-36" />
             <h2 className="display-lg max-w-3xl text-balance text-ui-fg-on-color">See Your Own Garage Running on CarVolf</h2>
-            <p className="lead max-w-xl text-(--gh-sky)">
+            <p className="lead max-w-xl text-ui-sidebar-fg">
               A 30-minute walkthrough with your services and vehicle mix, from check-in to the gate pass.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
@@ -514,7 +514,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="bg-ui-bg-interactive text-ui-fg-on-color">
+      <footer className="bg-(--gh-grey-900) text-ui-fg-on-color">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-12 md:flex-row md:items-start md:justify-between md:px-8">
           <div className="flex max-w-sm flex-col gap-3">
             <Logo variant="light" className="w-32" />
