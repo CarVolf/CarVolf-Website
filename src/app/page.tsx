@@ -42,6 +42,20 @@ import { buttonVariants } from "@/components/ui/button";
 import { appLink, GST_RATE, isShown, site, whatsappLink } from "@/config/site";
 import { cn } from "@/lib/utils";
 
+/** Accent tones (globals.css), cycled across icon tiles. */
+const TONES = ["tone-blue", "tone-purple", "tone-orange", "tone-green"] as const;
+type Tone = (typeof TONES)[number];
+const toneAt = (i: number) => TONES[i % TONES.length];
+
+/** A tinted square holding an icon in its tone. */
+function IconTile({ icon: Icon, tone }: { icon: React.ComponentType<{ className?: string }>; tone: Tone }) {
+  return (
+    <span className={cn(tone, "flex size-10 items-center justify-center rounded-control bg-(--tone-bg) text-(--tone-fg)")}>
+      <Icon aria-hidden className="size-5" />
+    </span>
+  );
+}
+
 const FACTS = [
   { value: "7 stages", label: "Check-in to gate pass, one Job ID" },
   { value: "CGST · SGST · IGST", label: "GST invoices with UPI QR" },
@@ -97,10 +111,10 @@ const FAQ = [
   },
 ];
 
-function SectionIntro({ eyebrow, title, body, center }: { eyebrow: string; title: string; body?: string; center?: boolean }) {
+function SectionIntro({ eyebrow, title, body, center, tone }: { eyebrow: string; title: string; body?: string; center?: boolean; tone?: Tone }) {
   return (
     <div className={cn("flex max-w-2xl flex-col gap-4", center && "mx-auto items-center text-center")} {...reveal()}>
-      <p className="eyebrow text-ui-fg-interactive">{eyebrow}</p>
+      <p className={cn("eyebrow", tone ? "text-(--tone-fg)" : "text-ui-fg-interactive")}>{eyebrow}</p>
       <h2 className="rise-on-scroll display-lg text-balance text-ui-fg-base">{title}</h2>
       {body ? <p className="lead text-pretty text-ui-fg-subtle">{body}</p> : null}
     </div>
@@ -114,6 +128,7 @@ function FeatureRow({
   points,
   mock,
   flip,
+  tone,
 }: {
   eyebrow: string;
   title: string;
@@ -121,21 +136,22 @@ function FeatureRow({
   points: string[];
   mock: React.ReactNode;
   flip?: boolean;
+  tone: Tone;
 }) {
   return (
-    <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+    <div className={cn(tone, "grid items-center gap-10 lg:grid-cols-2 lg:gap-20")}>
       <div className={cn("flex flex-col gap-6", flip && "lg:order-2")}>
-        <SectionIntro eyebrow={eyebrow} title={title} body={body} />
+        <SectionIntro eyebrow={eyebrow} title={title} body={body} tone={tone} />
         <ul data-stagger="" className="flex flex-col gap-3">
           {points.map((p, i) => (
             <li key={p} style={idx(i)} className="flex gap-3 txt-medium text-ui-fg-base">
-              <ArrowRight aria-hidden className="mt-0.5 size-4 shrink-0 text-ui-fg-interactive" />
+              <ArrowRight aria-hidden className="mt-0.5 size-4 shrink-0 text-(--tone-fg)" />
               {p}
             </li>
           ))}
         </ul>
       </div>
-      <div className={cn("relative rounded-island bg-ui-bg-subtle p-5 sm:p-10", flip && "lg:order-1")} {...reveal(150)}>
+      <div className={cn("relative rounded-island bg-(--tone-bg) p-5 sm:p-10", flip && "lg:order-1")} {...reveal(150)}>
         <div className="parallax">{mock}</div>
       </div>
     </div>
@@ -230,7 +246,7 @@ export default function Home() {
                 className={cn("flex flex-col gap-3 bg-ui-bg-base p-5 transition-colors duration-[180ms] hover:bg-ui-bg-subtle", i === JOURNEY.length - 1 && "sm:col-span-2 xl:col-span-1")}
               >
                 <div className="flex items-center justify-between">
-                  <s.icon aria-hidden className="size-6 text-ui-fg-base" />
+                  <IconTile icon={s.icon} tone={toneAt(i)} />
                   <span className="txt-compact-xsmall-plus txt-numeric text-ui-fg-muted">0{i + 1}</span>
                 </div>
                 <h3 className="h3-core text-ui-fg-base">{s.title}</h3>
@@ -244,6 +260,7 @@ export default function Home() {
         {/* Feature rows */}
         <section id="features" className="mx-auto flex max-w-7xl flex-col gap-28 px-4 pb-28 md:px-8">
           <FeatureRow
+            tone="tone-blue"
             eyebrow="Front Desk"
             title="Check In a Car in Under a Minute"
             body="Search the customer by mobile number or registration. Their vehicles, past visits and pending repairs come up with them."
@@ -261,6 +278,7 @@ export default function Home() {
           />
           <FeatureRow
             flip
+            tone="tone-orange"
             eyebrow="Workshop"
             title="Estimates That Turn Into Work"
             body="An approved estimate becomes a job sheet with its parts reserved. Shortages raise a purchase order from the same screen."
@@ -277,6 +295,7 @@ export default function Home() {
             }
           />
           <FeatureRow
+            tone="tone-green"
             eyebrow="Accounts"
             title="GST Billing That Matches the Job"
             body="The invoice is built from the job sheet, so nothing done in the bay is missed on the bill."
@@ -294,6 +313,7 @@ export default function Home() {
           />
           <FeatureRow
             flip
+            tone="tone-purple"
             eyebrow="Store"
             title="Know What Is on the Shelf"
             body="Stock is kept per branch with a ledger for every movement: received, reserved, issued or adjusted."
@@ -310,6 +330,7 @@ export default function Home() {
             }
           />
           <FeatureRow
+            tone="tone-blue"
             eyebrow="Delivery"
             title="Release Only What Is Paid For"
             body="The gate pass is issued after the delivery checklist and the customer's OTP. The guard scans it before the car leaves."
@@ -322,6 +343,7 @@ export default function Home() {
           />
           <FeatureRow
             flip
+            tone="tone-orange"
             eyebrow="Team"
             title="The Right Screen for Every Person"
             body="Each role opens on its own work. Technicians start on Job Sheets, accountants on invoices, owners on the Overview."
@@ -355,7 +377,7 @@ export default function Home() {
                   className="lift flex flex-col gap-3 rounded-card hairline border-ui-border-base bg-ui-bg-base p-6"
                   {...reveal((i % 3) * 80)}
                 >
-                  <f.icon aria-hidden className="size-6 text-ui-fg-base" />
+                  <IconTile icon={f.icon} tone={toneAt(i)} />
                   <h3 className="h3-core text-ui-fg-base">{f.title}</h3>
                   <p className="txt-small text-ui-fg-subtle">{f.body}</p>
                 </li>
@@ -401,14 +423,14 @@ export default function Home() {
 
         {/* Call to action */}
         <section className="px-2 pb-24 sm:px-5">
-          <div className="scale-in mx-auto flex max-w-7xl flex-col items-center gap-6 rounded-island bg-ui-sidebar-bg px-6 py-16 text-center sm:py-20" {...reveal()}>
+          <div className="scale-in mx-auto flex max-w-7xl flex-col items-center gap-6 rounded-island bg-(--gh-navy) px-6 py-16 text-center sm:py-20" {...reveal()}>
             <Logo variant="light" className="w-36" />
             <h2 className="display-lg max-w-3xl text-balance text-ui-fg-on-color">See Your Own Garage Running on CarVolf</h2>
-            <p className="lead max-w-xl text-ui-sidebar-fg">
+            <p className="lead max-w-xl text-(--gh-sky)">
               A 30-minute walkthrough with your services and vehicle mix, from check-in to the gate pass.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
-              <a href="#contact" className={buttonVariants({ size: "large" })}>
+              <a href="#contact" className={buttonVariants({ size: "large", variant: "secondary" })}>
                 <RollLabel>Book a Demo</RollLabel>
               </a>
               {isShown(site.whatsapp) ? (
