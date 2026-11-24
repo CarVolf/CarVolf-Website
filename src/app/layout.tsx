@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Google_Sans_Code, Google_Sans_Flex } from "next/font/google";
 import { RevealObserver } from "@/components/landing/reveal";
+import { ScrollStart } from "@/components/landing/scroll-start";
 import "./globals.css";
 
 // Same faces as the dashboard (CarVolf/src/app/layout.tsx).
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-IN" className={`${googleSansFlex.variable} ${googleSansCode.variable}`}>
       <body className="min-h-dvh">
         {children}
+        <ScrollStart />
         <RevealObserver />
       </body>
     </html>
