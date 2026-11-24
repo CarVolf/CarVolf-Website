@@ -967,3 +967,13 @@ html {
     transform: translateY(24px);
   }
 }
+
+/*
+ * Accent tones for the site: four flat colours taken from the dashboard's tag palette, so the
+ * site stays on-brand. A section or tile sets one tone; its children use --tone-* for the tinted
+ * panel, the text/icon colour and the border. Tone text passes 4.5:1 on its own tint and on white.
+ */
+.tone-blue { --tone-bg: var(--tag-blue-bg); --tone-fg: var(--tag-blue-text); --tone-border: var(--tag-blue-border); }
+.tone-purple { --tone-bg: var(--tag-purple-bg); --tone-fg: var(--tag-purple-text); --tone-border: var(--tag-purple-border); }
+.tone-orange { --tone-bg: var(--tag-orange-bg); --tone-fg: var(--tag-orange-text); --tone-border: var(--tag-orange-border); }
+.tone-green { --tone-bg: var(--tag-green-bg); --tone-fg: var(--tag-green-text); --tone-border: var(--tag-green-border); }
