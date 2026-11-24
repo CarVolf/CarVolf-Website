@@ -20,6 +20,7 @@ import {
   Tablet,
   Truck,
   Users,
+  Wrench,
   Wallet,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
@@ -64,15 +65,32 @@ const FACTS = [
   { value: "Phone · Tablet · Desk", label: "Built for the counter and the bay" },
 ];
 
-const JOURNEY = [
-  { icon: CalendarCheck, title: "Check-In", body: "Customer, vehicle, odometer, fuel and complaints. A Job ID is issued." },
-  { icon: ClipboardList, title: "Inspection", body: "Checklist with findings that feed straight into the estimate." },
-  { icon: FileText, title: "Estimate", body: "Parts and labour, versioned, approved or declined by the customer." },
-  { icon: Gauge, title: "Job Card", body: "Assigned to a technician and bay, with parts reserved and a quality check before it closes." },
+/** Steps inside the Job Card, then the steps after it. Numbered 01 to 06 in that order. */
+const JOB_CARD_STEPS = [
+  { icon: ClipboardList, title: "Inspection", body: "Checklist findings become an estimate the customer approves or declines." },
+  { icon: Wrench, title: "Repair", body: "Assigned to a technician and bay, with parts reserved from stock." },
+  { icon: ClipboardCheck, title: "QC Check", body: "Pass, or send back for rework with a reason on record." },
+];
+const AFTER_JOB_CARD = [
   { icon: Wallet, title: "Payments", body: "GST invoice from the job card, paid in full, in parts or on Pay Later." },
   { icon: Truck, title: "Ready to Deliver", body: "Delivery checklist, customer OTP and a gate pass the guard scans." },
   { icon: CircleCheck, title: "Completed Jobs", body: "Closed jobs stay on the vehicle's history with the invoice and payments." },
 ];
+
+type Step = (typeof JOB_CARD_STEPS)[number];
+
+function JourneyStep({ step, n, className }: { step: Step; n: number; className?: string }) {
+  return (
+    <div className={cn("flex h-full flex-col gap-3 bg-ui-bg-base p-5 transition-colors duration-[180ms] hover:bg-ui-bg-subtle", className)}>
+      <div className="flex items-center justify-between">
+        <IconTile icon={step.icon} tone={toneAt(n)} />
+        <span className="txt-compact-xsmall-plus txt-numeric text-ui-fg-muted">0{n + 1}</span>
+      </div>
+      <h3 className="h3-core text-ui-fg-base">{step.title}</h3>
+      <p className="txt-small text-ui-fg-subtle">{step.body}</p>
+    </div>
+  );
+}
 
 const FEATURES = [
   { icon: CalendarCheck, title: "Check-In and Job IDs", body: "One Job ID follows the car through every stage, every print and every payment." },
@@ -234,24 +252,28 @@ export default function Home() {
           <SectionIntro
             center
             eyebrow="How It Works"
-            title="One Job ID, Seven Stages"
-            body="Each stage hands the car to the next with nothing typed twice. Inspections become estimates, approved estimates become job cards, and paid jobs are released at the gate."
+            title="One Job ID, Six Steps"
+            body="A Job Card opens at check-in and carries the car through inspection, repair and the quality check. Paid jobs are released at the gate, with nothing typed twice."
           />
           <div className="relative" {...reveal(100)}>
           <div aria-hidden className="progress-line absolute inset-x-0 top-0 z-10 h-0.5 rounded-card bg-ui-bg-interactive" />
-          <ol data-stagger="inner" className="grid gap-px overflow-hidden rounded-card hairline border-ui-border-base bg-ui-border-base sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-            {JOURNEY.map((s, i) => (
-              <li
-                key={s.title}
-                style={idx(i)}
-                className={cn("flex flex-col gap-3 bg-ui-bg-base p-5 transition-colors duration-[180ms] hover:bg-ui-bg-subtle", i === JOURNEY.length - 1 && "sm:col-span-2 xl:col-span-1")}
-              >
-                <div className="flex items-center justify-between">
-                  <IconTile icon={s.icon} tone={toneAt(i)} />
-                  <span className="txt-compact-xsmall-plus txt-numeric text-ui-fg-muted">0{i + 1}</span>
-                </div>
-                <h3 className="h3-core text-ui-fg-base">{s.title}</h3>
-                <p className="txt-small text-ui-fg-subtle">{s.body}</p>
+          <ol data-stagger="inner" className="grid gap-px overflow-hidden rounded-card hairline border-ui-border-base bg-ui-border-base sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            <li style={idx(0)} className="tone-blue flex flex-col bg-(--tone-bg) sm:col-span-2 lg:col-span-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-3">
+                <h3 className="h3-core text-(--tone-fg)">Job Card</h3>
+                <p className="txt-compact-small text-(--tone-fg)">Opened at check-in with the Job ID</p>
+              </div>
+              <ol className="grid flex-1 gap-px bg-(--tone-border) pt-px sm:grid-cols-3">
+                {JOB_CARD_STEPS.map((s, i) => (
+                  <li key={s.title}>
+                    <JourneyStep step={s} n={i} />
+                  </li>
+                ))}
+              </ol>
+            </li>
+            {AFTER_JOB_CARD.map((s, i) => (
+              <li key={s.title} style={idx(i + 1)} className={cn(i === AFTER_JOB_CARD.length - 1 && "sm:col-span-2 lg:col-span-1")}>
+                <JourneyStep step={s} n={JOB_CARD_STEPS.length + i} />
               </li>
             ))}
           </ol>
