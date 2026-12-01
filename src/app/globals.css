@@ -987,6 +987,21 @@ html {
   --brand-gradient: linear-gradient(100deg, var(--cv-blue-400) 0%, #8fb8ff 45%, var(--gh-periwinkle) 100%);
 }
 
+/* Glows and floating chips reach past their columns on purpose. Clip them at the page edge so a
+   phone never lays the page out wider than its screen. On <main>, not <body>: body overflow is handed
+   to the viewport, where it doesn't stop the widening. Clip, unlike hidden, keeps sticky working. */
+main {
+  overflow-x: clip;
+}
+
+/* Sideways card rows on phones (pricing): no scrollbar, cards snap into place. */
+.snap-row {
+  scrollbar-width: none;
+}
+.snap-row::-webkit-scrollbar {
+  display: none;
+}
+
 /* A phrase in a heading painted with the brand gradient. */
 .text-gradient {
   background: var(--brand-gradient);
@@ -1018,7 +1033,7 @@ html {
   display: flex;
   align-items: center;
   gap: 1rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 500;
   letter-spacing: 0.22em;
@@ -1035,8 +1050,8 @@ html {
 /* Device frames for product screens. */
 .phone-frame {
   position: relative;
-  width: 320px;
-  max-width: 100%;
+  width: 100%;
+  max-width: 320px;
   border-radius: 44px;
   padding: 10px;
   background: #0b0b0b;

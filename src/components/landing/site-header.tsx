@@ -17,10 +17,10 @@ export function SiteHeader() {
   return (
     // Floats over the hero video as a glass bar, and stays pinned while the page scrolls.
     <header className="fixed inset-x-0 top-0 z-30 px-2 pt-2 sm:px-5 sm:pt-4">
-      <div className="glass relative mx-auto flex h-16 max-w-6xl items-center gap-6 rounded-[18px] px-3 shadow-elevation-flyout sm:px-5">
+      <div className="glass relative mx-auto flex h-16 max-w-6xl items-center gap-3 rounded-[18px] px-3 sm:gap-6 shadow-elevation-flyout sm:px-5">
         <div aria-hidden className="scroll-progress pointer-events-none absolute inset-x-5 bottom-0 hidden h-px bg-ui-fg-interactive" />
         <a href="#top" aria-label="CarVolf Garage home" className="shrink-0 rounded-inner">
-          <Logo eager variant="light" className="w-28 sm:w-32" />
+          <Logo eager variant="light" className="w-24 min-[360px]:w-28 sm:w-32" />
         </a>
 
         <nav aria-label="Main" className="hidden flex-1 justify-center lg:flex">
@@ -38,7 +38,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-0">
           <a href={appLink()} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "transparent" }), "hidden sm:inline-flex")}>
             Garage Login<span className="sr-only"> (opens in a new tab)</span>
           </a>

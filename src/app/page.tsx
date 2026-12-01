@@ -86,13 +86,21 @@ type Step = (typeof JOB_CARD_STEPS)[number];
 
 function JourneyStep({ step, n, className }: { step: Step; n: number; className?: string }) {
   return (
-    <div className={cn("flex h-full flex-col gap-3 bg-ui-bg-base p-5 transition-colors duration-[180ms] hover:bg-ui-bg-subtle", className)}>
-      <div className="flex items-center justify-between">
+    // Phones: icon, title and number on one line with the text below. Wider: icon and number, then title, then text.
+    <div
+      className={cn(
+        "grid h-full grid-cols-[auto_1fr_auto] content-start items-center gap-x-3 gap-y-2 bg-ui-bg-base p-4 transition-colors duration-[180ms] hover:bg-ui-bg-subtle sm:grid-cols-[1fr_auto] sm:gap-y-3 sm:p-5",
+        className,
+      )}
+    >
+      <span className="col-start-1 row-start-1">
         <IconTile icon={step.icon} tone={toneAt(n)} />
-        <span className="txt-compact-xsmall-plus txt-numeric text-ui-fg-muted">0{n + 1}</span>
-      </div>
-      <h3 className="h3-core text-ui-fg-base">{step.title}</h3>
-      <p className="txt-small text-ui-fg-subtle">{step.body}</p>
+      </span>
+      <span className="col-start-3 row-start-1 justify-self-end txt-compact-xsmall-plus txt-numeric text-ui-fg-muted sm:col-start-2">
+        0{n + 1}
+      </span>
+      <h3 className="col-start-2 row-start-1 h3-core text-ui-fg-base sm:col-span-2 sm:col-start-1 sm:row-start-2">{step.title}</h3>
+      <p className="col-span-3 row-start-2 txt-small text-ui-fg-subtle sm:col-span-2 sm:row-start-3">{step.body}</p>
     </div>
   );
 }
@@ -208,9 +216,9 @@ function FeatureRow({
   tone: Tone;
 }) {
   return (
-    <div className={cn(tone, "hairline-t border-ui-border-base py-20 even:bg-ui-bg-subtle lg:py-28")}>
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 md:px-8 lg:grid-cols-2 lg:gap-20">
-        <div className={cn("flex flex-col gap-6", flip && "lg:order-2")}>
+    <div className={cn(tone, "hairline-t border-ui-border-base py-14 even:bg-ui-bg-subtle sm:py-20 lg:py-28")}>
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:gap-12 md:px-8 lg:grid-cols-2 lg:gap-20">
+        <div className={cn("flex min-w-0 flex-col gap-6", flip && "lg:order-2")}>
           <SectionIntro eyebrow={eyebrow} title={title} highlight={highlight} body={body} caption={caption} tone={tone} />
           <ul data-stagger="" className="flex flex-col gap-3">
             {points.map((p, i) => (
@@ -221,9 +229,9 @@ function FeatureRow({
             ))}
           </ul>
         </div>
-        <div className={cn("relative flex justify-center py-4", flip && "lg:order-1")} {...reveal(150)}>
+        <div className={cn("relative flex min-w-0 justify-center py-4", flip && "lg:order-1")} {...reveal(150)}>
           <div aria-hidden className="tone-glow pointer-events-none absolute -inset-10" />
-          <div className={cn("parallax relative", frame === "phone" ? "w-fit" : "flex w-full justify-center")}>
+          <div className={cn("parallax relative", frame === "phone" ? "w-full max-w-[320px]" : "flex w-full justify-center")}>
             {frame === "phone" ? <PhoneFrame>{mock}</PhoneFrame> : <BrowserFrame address="garage.carvolf.com">{mock}</BrowserFrame>}
             {chip ? (
               <FloatChip
@@ -261,11 +269,12 @@ export default function Home() {
             <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-b from-transparent to-ui-bg-base" />
           </div>
 
-          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-7 px-4 pt-32 pb-12 text-center md:px-8">
+          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-6 px-4 pt-28 pb-10 text-center sm:gap-7 sm:pt-32 sm:pb-12 md:px-8">
             <p className="glass inline-flex h-8 items-center rounded-full px-4 txt-compact-small-plus text-white/90" {...enter()}>
               <ShimmerText>For car service garages in India</ShimmerText>
             </p>
-            <h1 className="display-xl max-w-5xl text-balance text-white" {...enter(60)}>
+            {/* Below 400px the size follows the screen width so the longest role ("Multi-Branch Owner?") fits on one line. */}
+            <h1 className="display-xl max-w-5xl text-balance text-white max-[400px]:text-[9.2vw]" {...enter(60)}>
               <span className="sr-only">
                 Garage management software for garage owners, service advisors, workshop managers and multi-branch owners
               </span>
@@ -326,7 +335,7 @@ export default function Home() {
         </section>
 
         {/* Overview: the owner's dashboard in a window */}
-        <section aria-labelledby="overview-title" className="mx-auto flex max-w-7xl flex-col gap-12 px-4 pt-16 pb-24 md:px-8">
+        <section aria-labelledby="overview-title" className="mx-auto flex max-w-7xl flex-col gap-10 px-4 pt-12 pb-20 sm:gap-12 sm:pt-16 sm:pb-24 md:px-8">
           <SectionIntro
             center
             id="overview-title"
@@ -337,7 +346,8 @@ export default function Home() {
           />
           <div className="relative" {...reveal(100)}>
             <div aria-hidden className="tone-blue tone-glow pointer-events-none absolute -inset-x-10 -inset-y-16" />
-            <div className="relative">
+            {/* On phones the desktop dashboard stacks very tall: show its top part and fade out the rest. */}
+            <div className="relative max-h-[560px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_75%,transparent)] md:max-h-none md:overflow-visible md:[mask-image:none]">
               <DashboardPreview />
             </div>
           </div>
@@ -358,7 +368,7 @@ export default function Home() {
         </section>
 
         {/* Service journey */}
-        <section id="workflow" className="mx-auto flex max-w-7xl flex-col gap-12 px-4 pb-28 md:px-8">
+        <section id="workflow" className="mx-auto flex max-w-7xl flex-col gap-10 px-4 pb-16 sm:gap-12 sm:pb-28 md:px-8">
           <SectionIntro
             center
             eyebrow="How It Works"
@@ -495,7 +505,7 @@ export default function Home() {
         </section>
 
         {/* All modules */}
-        <section aria-labelledby="modules-title" className="hairline-t border-ui-border-base py-24">
+        <section aria-labelledby="modules-title" className="hairline-t border-ui-border-base py-16 sm:py-24">
           <div className="mx-auto flex max-w-7xl flex-col gap-12 px-4 md:px-8">
             <div className="flex max-w-2xl flex-col gap-4" {...reveal()}>
               <p className="eyebrow text-ui-fg-muted">Everything Included</p>
@@ -503,16 +513,20 @@ export default function Home() {
                 Built Around <span className="text-gradient">How a Garage Works</span>
               </h2>
             </div>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {FEATURES.map((f, i) => (
                 <li
                   key={f.title}
-                  className="lift flex flex-col gap-3 rounded-[16px] hairline border-ui-border-base bg-ui-bg-subtle p-6"
+                  className="lift flex gap-4 rounded-[16px] hairline border-ui-border-base bg-ui-bg-subtle p-4 sm:flex-col sm:gap-3 sm:p-6"
                   {...reveal((i % 3) * 80)}
                 >
-                  <IconTile icon={f.icon} tone={toneAt(i)} />
-                  <h3 className="h3-core text-ui-fg-base">{f.title}</h3>
-                  <p className="txt-small text-ui-fg-subtle">{f.body}</p>
+                  <span className="shrink-0">
+                    <IconTile icon={f.icon} tone={toneAt(i)} />
+                  </span>
+                  <div className="flex flex-col gap-1 sm:gap-3">
+                    <h3 className="h3-core text-ui-fg-base">{f.title}</h3>
+                    <p className="txt-small text-ui-fg-subtle">{f.body}</p>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -524,7 +538,7 @@ export default function Home() {
         </section>
 
         {/* Pricing */}
-        <section id="pricing" className="mx-auto flex max-w-7xl flex-col gap-12 px-4 py-28 md:px-8">
+        <section id="pricing" className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-16 sm:gap-12 sm:py-28 md:px-8">
           <SectionIntro
             center
             eyebrow="Pricing"
@@ -537,7 +551,7 @@ export default function Home() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="mx-auto grid max-w-7xl gap-10 px-4 pb-28 md:px-8 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+        <section id="faq" className="mx-auto grid max-w-7xl gap-8 px-4 pb-16 sm:gap-10 sm:pb-28 md:px-8 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
           <SectionIntro eyebrow="FAQ" title="Questions Garages Ask" highlight="Garages Ask" />
           <div className="rounded-card hairline border-ui-border-base" {...reveal(100)}>
             {FAQ.map((f) => (
@@ -556,8 +570,8 @@ export default function Home() {
         </section>
 
         {/* Call to action */}
-        <section className="px-2 pb-24 sm:px-5">
-          <div className="scale-in relative isolate mx-auto flex max-w-7xl flex-col items-center gap-6 overflow-hidden rounded-[24px] hairline border-ui-border-base bg-(--gh-grey-900) px-6 py-16 text-center sm:py-20" {...reveal()}>
+        <section className="px-3 pb-16 sm:px-5 sm:pb-24">
+          <div className="scale-in relative isolate mx-auto flex max-w-7xl flex-col items-center gap-6 overflow-hidden rounded-[24px] hairline border-ui-border-base bg-(--gh-grey-900) px-5 py-12 text-center sm:px-6 sm:py-20" {...reveal()}>
             <div aria-hidden className="tone-blue tone-glow absolute inset-0 -z-10" />
             <Logo variant="light" className="w-36" />
             <h2 className="display-lg max-w-3xl text-balance text-ui-fg-on-color">
@@ -587,7 +601,7 @@ export default function Home() {
         </section>
 
         {/* Contact: enquiry form and business details */}
-        <section id="contact" className="mx-auto grid max-w-7xl items-start gap-10 px-4 pb-24 md:px-8 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+        <section id="contact" className="mx-auto grid max-w-7xl items-start gap-8 px-4 pb-16 sm:gap-10 sm:pb-24 md:px-8 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
           <div className="flex flex-col gap-8 lg:sticky lg:top-24">
             <SectionIntro
               eyebrow="Contact"
@@ -636,16 +650,16 @@ export default function Home() {
             <p className="txt-small">{site.tagline}.</p>
           </div>
           <nav aria-label="Footer">
-            <ul className="grid grid-cols-2 gap-x-10 gap-y-2 sm:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-x-10 sm:grid-cols-3 sm:gap-y-2">
               {NAV.map((n) => (
                 <li key={n.href}>
-                  <a href={n.href} className="txt-compact-small underline-offset-4 hover:underline">
+                  <a href={n.href} className="inline-flex min-h-11 items-center txt-compact-small underline-offset-4 hover:underline sm:min-h-0">
                     {n.label}
                   </a>
                 </li>
               ))}
               <li>
-                <a href={appLink()} target="_blank" rel="noopener noreferrer" className="txt-compact-small underline-offset-4 hover:underline">
+                <a href={appLink()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center txt-compact-small underline-offset-4 hover:underline sm:min-h-0">
                   Garage Login<span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>

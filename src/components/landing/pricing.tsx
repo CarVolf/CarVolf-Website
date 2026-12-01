@@ -41,7 +41,7 @@ export function Pricing() {
               aria-checked={selected}
               onClick={() => setBilling(value)}
               className={cn(
-                "flex h-9 items-center gap-2 rounded-inner px-4 txt-compact-medium-plus transition-colors duration-[120ms] ease-standard",
+                "flex h-11 items-center gap-2 rounded-inner px-4 sm:h-9 txt-compact-medium-plus transition-colors duration-[120ms] ease-standard",
                 selected ? "hairline border-ui-border-base bg-ui-bg-base text-ui-fg-base" : "text-ui-fg-subtle hover:text-ui-fg-base",
               )}
             >
@@ -52,7 +52,12 @@ export function Pricing() {
         })}
       </div>
 
-      <ul className="grid w-full gap-4 md:grid-cols-2 xl:grid-cols-4">
+      {/* Phones: one plan at a time, swiped sideways with the next one peeking in. Tablet and up: a grid. */}
+      <p className="-mb-6 txt-compact-small text-ui-fg-muted md:hidden">Swipe to compare plans</p>
+      <ul
+        aria-label="Plans"
+        className="snap-row -mx-4 flex w-[calc(100%+2rem)] snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:w-full md:snap-none md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-4"
+      >
         {plans.map((plan, i) => {
           const price = billing === "monthly" ? plan.monthly : plan.yearly;
           const popular = "popular" in plan && plan.popular;
@@ -62,7 +67,7 @@ export function Pricing() {
               data-reveal=""
               style={{ "--reveal-delay": `${i * 80}ms` } as React.CSSProperties}
               className={cn(
-                "lift flex flex-col gap-6 rounded-card hairline bg-ui-bg-base p-6",
+                "lift flex w-[84%] max-w-80 shrink-0 snap-start flex-col gap-6 rounded-card hairline bg-ui-bg-base p-5 sm:p-6 md:w-auto md:max-w-none",
                 popular ? "border-ui-border-interactive" : "border-ui-border-base",
               )}
             >
