@@ -25,6 +25,31 @@ Differences from the dashboard, all at the end of `globals.css`:
   - Pricing figures count to the new price when switching monthly and yearly; FAQ answers slide open.
   - Scroll-linked (CSS `animation-timeline`, "Scroll-linked motion" in `globals.css`): a reading-progress line under the header, the hero's blue panel easing back, the dashboard preview tilting flat as it comes into view, product mocks drifting for depth (capped so they stay inside their panels), headings rising and the call-to-action band growing in. Browsers without scroll timelines (Firefox today) show these static.
 
+## Hero video
+
+A muted, looping garage clip plays behind the hero headline (`src/components/landing/hero-video.tsx`). The files are self-hosted in `public/media/`, so the CSP's `default-src 'self'` covers them:
+
+| File | Format | Size |
+| --- | --- | --- |
+| `hero-garage.webm` | VP9, 1280×720, 30 fps, 11.9 s, no audio | ~390 KB |
+| `hero-garage.mp4` | H.264 High, 1280×720, 30 fps, faststart, no audio | ~680 KB |
+| `hero-garage-poster.jpg` | First frame of the loop | ~55 KB |
+
+**Source and license:** "Car Mechanic Entering a Garage" by Artem Podrez on Pexels, https://www.pexels.com/video/8986491/ (downloaded 1 December 2026). It is used under the [Pexels License](https://www.pexels.com/license/): free for commercial use, attribution not required, modification allowed. The license doesn't allow selling unaltered copies, implying that people shown endorse CarVolf, or redistributing the clip on other stock sites. The mechanic seen in the clip isn't presented as CarVolf staff or a customer.
+
+**Edits:** seconds 6–19.1 of the original, with the last 1.2 s crossfaded into the start so the loop has no visible jump. Re-encode with ffmpeg:
+
+```bash
+FC="[0:v]fps=30,scale=1280:720:flags=lanczos,split[s1][s2];[s1]trim=7.2:19.1,setpts=PTS-STARTPTS[a];[s2]trim=6:7.2,setpts=PTS-STARTPTS[b];[a][b]xfade=transition=fade:duration=1.2:offset=10.7,format=yuv420p[v]"
+ffmpeg -i source.mp4 -filter_complex "$FC" -map "[v]" -t 11.9 -an -c:v libx264 -preset slow -crf 27 -profile:v high -movflags +faststart public/media/hero-garage.mp4
+ffmpeg -i source.mp4 -filter_complex "$FC" -map "[v]" -t 11.9 -an -c:v libvpx-vp9 -crf 38 -b:v 0 -row-mt 1 public/media/hero-garage.webm
+ffmpeg -i public/media/hero-garage.mp4 -frames:v 1 -q:v 4 public/media/hero-garage-poster.jpg
+```
+
+**Loading and fallbacks:** the HTML ships with `preload="none"` and only the poster, so the video never holds up first paint, and without JavaScript the poster is all that shows. After load, the clip starts only on screens 640px and wider, when reduced motion isn't requested and Save-Data is off. Phones and reduced-motion visitors keep the poster. The clip pauses when the hero scrolls out of view.
+
+**Readability:** an 88% scrim in the panel's own colour (90% under `.dark`) sits over the footage and fades to solid where the dashboard preview overlaps. Measured against every frame, the worst case for `fg-subtle` text is 5.1:1 in light and 4.9:1 in dark (AA). If you swap the clip, run that check again, since darker or busier footage may need a stronger scrim.
+
 ## Business details
 
 All contact details are in `src/config/site.ts`. Values starting with `TODO` are placeholders. While a value is a placeholder, its links point to `#contact` instead of a dead address. Plan prices mirror the dashboard seed (`CarVolf/scripts/lib/masters.ts`).
