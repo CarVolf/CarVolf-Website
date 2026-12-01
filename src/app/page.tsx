@@ -264,7 +264,7 @@ export default function Home() {
         <section id="top" className="relative isolate flex min-h-svh flex-col overflow-hidden">
           <div aria-hidden className="hero-panel absolute inset-0 -z-10">
             <HeroVideo />
-            {/* Black scrim keeps white text above 4.5:1 on the brightest frame; the foot fades into the page. */}
+            {/* Black scrim for the white hero text (contrast figures and how to re-check: README → Hero video). The foot fades into the page. */}
             <div className="absolute inset-0 bg-black/60" />
             <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-b from-transparent to-ui-bg-base" />
           </div>

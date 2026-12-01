@@ -888,7 +888,7 @@ html {
       animation-timeline: scroll(root block);
     }
 
-    /* Hero: the blue panel behind the headline eases back as you scroll past it. */
+    /* Hero: the footage behind the headline eases back as you scroll past it. */
     .hero-panel {
       transform-origin: top;
       animation: cv-panel-out linear both;

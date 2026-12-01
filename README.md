@@ -14,16 +14,42 @@ The site uses the dashboard's design system, CarVolf UI (Ghost-UI foundations). 
 
 Differences from the dashboard, all at the end of `globals.css`:
 
-- Light mode only. The dark tokens are kept under `.dark` (as in the dashboard) but the site never sets that class.
-- Display type sizes (`display-xl/lg/md`), `lead` and `eyebrow` for marketing headings, plus the `rounded-island` section radius.
-- Corners: 6px everywhere, with no pill shapes. The radius tokens keep the dashboard's names (`rounded-card`, `rounded-tag`, …) but all resolve to 6px.
-- Motion (all off under reduced motion; CSS in `globals.css` → "Page motion", pieces in `src/components/landing/motion.tsx` and `count-up.tsx`):
-  - Sections rise and fade in once on scroll (`reveal()`, `RevealObserver`); `data-stagger` lists bring their items in one by one. The hero plays on load with CSS alone (`enter()`).
-  - Hero: the label resolves letter by letter (`ShimmerText`), chart bars grow, figures count up (`CountUp`), table rows arrive in turn.
-  - Button labels roll on hover (`RollLabel`); nav links draw an underline; module cards lift with a blue hairline.
-  - A scrolling strip of modules (`Marquee`, pauses on hover), a progress line across the seven stages, check marks ticking in the check-in mock, floating note chips.
-  - Pricing figures count to the new price when switching monthly and yearly; FAQ answers slide open.
-  - Scroll-linked (CSS `animation-timeline`, "Scroll-linked motion" in `globals.css`): a reading-progress line under the header, the hero's blue panel easing back, the dashboard preview tilting flat as it comes into view, product mocks drifting for depth (capped so they stay inside their panels), headings rising and the call-to-action band growing in. Browsers without scroll timelines (Firefox today) show these static.
+- **Dark only.** `layout.tsx` sets `.dark` on `<html>`, so the dashboard's dark tokens apply everywhere (`color-scheme: dark`, theme colour `#121212`). The site doesn't follow the visitor's light/dark setting. The light tokens are still there because the dashboard uses them.
+- **Marketing type:** display sizes (`display-xl/lg/md`), `lead` and `eyebrow`.
+- **Dark showcase styles** ("Dark showcase" block):
+  - `.text-gradient`: one phrase per section heading in the brand gradient (blue-400 to periwinkle, both above 6.5:1 on the page background). Pass it as `highlight` to `SectionIntro`.
+  - `.glass`: frosted panels (nav bar, hero label, facts strip, floating chips). Falls back to a near-solid panel where `backdrop-filter` isn't supported.
+  - `.phone-frame` / `.browser-frame`: device frames around the product mocks (`PhoneFrame`, `BrowserFrame` in `product-mocks.tsx`). Phones shrink to fit narrow screens, with a maximum of 320px.
+  - `.tone-glow`: a soft glow in a row's accent colour behind its screen. `.caption-rule`: the small spaced-capitals caption under feature intros.
+  - `.rotate-words`: the hero's rotating role, pure CSS and timed for exactly four words.
+  - `main { overflow-x: clip }`: glows and chips reach past their columns, so the page clips them at its edge. This has to be on `<main>`, not `<body>`: body overflow is handed to the viewport, and phones would then lay the page out wider than the screen.
+- **Corners:** the dashboard's radius tokens all resolve to 6px (`rounded-card`, `rounded-tag`, ...). The showcase pieces use larger, explicit radii: nav 18px, facts strip 20px, module cards 16px, chips 14px, call-to-action 24px. Pills (`rounded-full`) are used for the hero label and the module strip.
+- **Layout:**
+  - The header is a fixed glass bar floating over the hero.
+  - The hero fills the screen with the video.
+  - The dashboard preview has its own "One Screen" section below the hero.
+  - Each feature row sits on its own band, and the bands alternate in shade.
+- **Phones** (below 640px unless noted):
+  - The dashboard preview is capped at 560px tall and fades out.
+  - Journey steps and module cards become compact rows.
+  - Pricing becomes a sideways swipe row below 768px.
+  - Section spacing is tighter, and the billing toggle and footer links are 44px tall.
+  - The hero heading scales with screen width below 400px, so "Multi-Branch Owner?" fits on one line down to 320px.
+- **Motion** (all off under reduced motion; CSS in `globals.css` → "Page motion", pieces in `src/components/landing/motion.tsx` and `count-up.tsx`):
+  - Sections rise and fade in once on scroll (`reveal()`, `RevealObserver`), and `data-stagger` lists bring their items in one by one. The hero plays on load with CSS alone (`enter()`).
+  - Hero: the label resolves letter by letter (`ShimmerText`), and the role in the headline cycles through four words every 3 seconds (under reduced motion it shows "Garage Owner?" only). Screen readers and search engines get a full descriptive `h1` instead.
+  - Dashboard preview: chart bars grow, figures count up (`CountUp`) and table rows arrive in turn.
+  - Button labels roll on hover (`RollLabel`), nav links draw an underline, and module cards lift with a blue hairline.
+  - A scrolling strip of modules (`Marquee`, pauses on hover), a progress line across the journey, check marks ticking in the check-in mock, and floating glass chips that drift over the device frames.
+  - Pricing figures count to the new price when switching monthly and yearly, and FAQ answers slide open.
+  - Scroll-linked (CSS `animation-timeline`, "Scroll-linked motion" in `globals.css`):
+    - a reading-progress line along the bottom of the nav bar;
+    - the hero footage easing back as you scroll past;
+    - the dashboard preview tilting flat as it comes into view;
+    - device frames drifting for depth;
+    - headings rising, and the call-to-action panel growing in.
+
+    Browsers without scroll timelines (Firefox today) show these static.
 
 ## Hero video
 
@@ -48,7 +74,15 @@ ffmpeg -i public/media/hero-garage.mp4 -frames:v 1 -q:v 4 public/media/hero-gara
 
 **Loading and fallbacks:** the HTML ships with `preload="none"` and only the poster, so the video never holds up first paint, and without JavaScript the poster is all that shows. After load, the clip starts only on screens 640px and wider, when reduced motion isn't requested and Save-Data is off. Phones and reduced-motion visitors keep the poster. The clip pauses when the hero scrolls out of view.
 
-**Readability:** an 88% scrim in the panel's own colour (90% under `.dark`) sits over the footage and fades to solid where the dashboard preview overlaps. Measured against every frame, the worst case for `fg-subtle` text is 5.1:1 in light and 4.9:1 in dark (AA). If you swap the clip, run that check again, since darker or busier footage may need a stronger scrim.
+**Readability:** the clip plays full-bleed behind the hero under a 60% black scrim, and the bottom 40% fades into the page background. The figures below are worked out against a pure-white frame, the theoretical worst case; they weren't measured frame by frame against this clip. The real footage is a dim garage and far darker than white.
+
+| Text | Worst case on white |
+| --- | --- |
+| Headline (white) | 5.7:1 |
+| Lead (80% white) | about 4.4:1 |
+| Small print under the buttons (70% white) | about 3.8:1 |
+
+If you swap in brighter footage, measure those texts against its brightest frames, and raise the scrim (`bg-black/60` in `page.tsx`) if they drop below 4.5:1.
 
 ## Business details
 
@@ -76,5 +110,7 @@ Project `carvolf-garage`, site https://carvolf-garage.web.app, on the free Spark
 npm run build
 npx -y firebase-tools@latest deploy --only hosting,firestore --project carvolf-garage
 ```
+
+There's no CI: merging into `main` doesn't update the live site. Build and deploy from an up-to-date `main` after each merge, or the live site and `main` drift apart. Deploying an unmerged branch also works, but the next deploy from `main` replaces it.
 
 Roll back from the Firebase console: **Hosting → Release history → Roll back**.
