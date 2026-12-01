@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { EnquiryForm } from "@/components/landing/enquiry-form";
+import { HeroVideo } from "@/components/landing/hero-video";
 import { DashboardPreview } from "@/components/landing/dashboard-preview";
 import { Pricing } from "@/components/landing/pricing";
 import {
@@ -192,7 +193,13 @@ export default function Home() {
         {/* Hero */}
         <section id="top" className="px-2 pt-2 sm:px-5 sm:pt-5">
           <div className="relative isolate overflow-hidden rounded-island">
-            <div aria-hidden className="hero-panel absolute inset-x-0 top-0 -z-10 h-[78%] rounded-island bg-ui-bg-highlight" />
+            <div aria-hidden className="hero-panel absolute inset-x-0 top-0 -z-10 h-[78%] overflow-hidden rounded-island bg-ui-bg-highlight">
+              <HeroVideo />
+              {/* A scrim in the panel's own colour keeps the hero text at AA over the darkest frame of the footage
+                  (fg-subtle worst case: 5.1:1 light, 4.9:1 dark). It fades to solid where the dashboard preview overlaps. */}
+              <div className="absolute inset-0 bg-ui-bg-highlight/88 dark:bg-ui-bg-highlight/90" />
+              <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-transparent to-ui-bg-highlight" />
+            </div>
             <div className="mx-auto flex max-w-7xl flex-col items-center gap-8 px-4 pt-16 pb-10 text-center sm:pt-24 md:px-8">
               <div {...enter()}>
                 <Badge color="blue" className="h-7 px-3 txt-compact-small-plus">
