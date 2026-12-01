@@ -28,10 +28,13 @@ Differences from the dashboard, all at the end of `globals.css`:
   - The header is a fixed glass bar floating over the hero.
   - The hero fills the screen with the video.
   - The dashboard preview has its own "One Screen" section below the hero.
-  - Each feature row sits on its own band, and the bands alternate in shade.
+  - How It Works is a numbered six-step timeline (down the page on phones, across it from 1024px). Steps 1–3 are marked as inside the Job Card.
+  - Each feature row sits on its own band, and the bands alternate in shade. Each band pairs a photo of that part of the garage with the matching screen, in a phone or browser frame overlapping the photo's lower edge (see Photos below).
+  - Sticky tabs at the top of Features (`FeatureTabs`) jump to each band and mark the one in view. On phones the row scrolls sideways and keeps the current tab centred.
+  - "Everything Included" is a compact checklist of the modules; the bands above explain them.
 - **Phones** (below 640px unless noted):
   - The dashboard preview is capped at 560px tall and fades out.
-  - Journey steps and module cards become compact rows.
+  - The module checklist drops to one column (two from 640px).
   - Pricing becomes a sideways swipe row below 768px.
   - Section spacing is tighter, and the billing toggle and footer links are 44px tall.
   - The hero heading scales with screen width below 400px, so "Multi-Branch Owner?" fits on one line down to 320px.
@@ -40,7 +43,7 @@ Differences from the dashboard, all at the end of `globals.css`:
   - Hero: the label resolves letter by letter (`ShimmerText`), and the role in the headline cycles through four words every 3 seconds (under reduced motion it shows "Garage Owner?" only). Screen readers and search engines get a full descriptive `h1` instead.
   - Dashboard preview: chart bars grow, figures count up (`CountUp`) and table rows arrive in turn.
   - Button labels roll on hover (`RollLabel`), nav links draw an underline, and module cards lift with a blue hairline.
-  - A scrolling strip of modules (`Marquee`, pauses on hover), a progress line across the journey, check marks ticking in the check-in mock, and floating glass chips that drift over the device frames.
+  - A scrolling strip of modules (`Marquee`, pauses on hover), check marks ticking in the check-in mock, and floating glass chips that drift on the feature photos. The closing call-to-action panel has a garage photo behind it.
   - Pricing figures count to the new price when switching monthly and yearly, and FAQ answers slide open.
   - Scroll-linked (CSS `animation-timeline`, "Scroll-linked motion" in `globals.css`):
     - a reading-progress line along the bottom of the nav bar;
@@ -86,6 +89,43 @@ The arguments are the bitrate in bits per second and the crossfade length in sec
 | Small print under the buttons (70% white) | 5.3:1 |
 
 All of these pass AA (4.5:1). The 4K original is brighter in its first second (a white bonnet, luminance 0.70), but in the loop those frames appear only during the crossfade, blended with darker footage. If you swap the clip, run `luma.swift` on the new file, and raise the scrim (`bg-black/60` in `page.tsx`) if the 70% white figure drops below 4.5:1.
+
+## Photos
+
+Seven photos supplied by the CarVolf team on 1 December 2026 (2000×1333 JPEGs): six for the feature bands, plus one behind the closing call-to-action panel.
+
+**Source and license:** TODO. Record where each photo comes from (a stock site and photo link, or shot in-house) and its license before relying on them commercially.
+
+Several photos show third-party marks: a Castrol cap, a Shell oil can, Dickies, Buick and Castrol signs, an AMG sign and BMW/Mercedes badges. One also shows readable number plates. Check that the license covers commercial use with these visible and implies no endorsement; otherwise swap or crop them.
+
+| File (`public/media/photos/`) | Where | Scene |
+| --- | --- | --- |
+| `front-desk` | Front Desk band | Technician at an open bonnet in a bright service bay |
+| `workshop` | Workshop band | Mechanic under a car raised on a lift |
+| `accounts` | Accounts band | Busy workshop with several cars on lifts |
+| `store` | Store band | Engine oil being poured from a can |
+| `delivery` | Delivery band | Purple car with its bonnet open in a bay |
+| `team` | Team band | Mechanic working under a car |
+| `cta` | Call-to-action background | Car with its bonnet up in a dark garage |
+
+**Sizes:**
+- Band photos are cropped to 4:3 and saved at two widths:
+  - `-1200.jpg`: 88–220 KB, about 0.9 MB for all six;
+  - `-640.jpg`: 36–90 KB, about 370 KB for all six.
+- `team` is cropped tighter and lower, so the face stays above the phone frame that overlaps the photo.
+- The call-to-action background keeps the original 3:2 frame: `cta-1600.jpg` is 171 KB and `cta-800.jpg` is 60 KB.
+
+Every photo uses `srcSet`/`sizes` and loads lazily as it nears the screen.
+
+**Readability over the call-to-action photo:** a 70% black wash sits over it. Measured on the brightest 1% of the photo behind the text, that leaves the white heading at 9.3:1 and the grey lead at 5.7:1.
+
+**Replacing a band photo:** keep the 4:3 crop, both widths, and anything important in the upper half, since the device frame covers the lower part. With macOS `sips`, for a 2000×1333 original:
+
+```bash
+sips -c 1333 1777 original.jpg --out crop.jpg
+sips -s format jpeg -s formatOptions 55 --resampleWidth 1200 crop.jpg --out public/media/photos/NAME-1200.jpg
+sips -s format jpeg -s formatOptions 60 --resampleWidth 640 crop.jpg --out public/media/photos/NAME-640.jpg
+```
 
 ## Business details
 
