@@ -40,6 +40,14 @@ export function appLink() {
 /** GST on the subscription, in percent. Plan prices below already include it. */
 export const GST_RATE = 18;
 
+/** Discount on the monthly price when billed yearly, in percent. */
+export const YEARLY_DISCOUNT = 15;
+
+/** Per-month price on yearly billing, rounded to the rupee. */
+function yearlyOf(monthly: number) {
+  return Math.round(monthly * (1 - YEARLY_DISCOUNT / 100));
+}
+
 /** Plans as seeded in the dashboard (CarVolf/scripts/lib/masters.ts). Prices in rupees per month, including GST. */
 export const plans = [
   {
@@ -55,7 +63,7 @@ export const plans = [
     code: "professional",
     name: "Professional",
     monthly: 2999,
-    yearly: 2490,
+    yearly: yearlyOf(2999),
     popular: true,
     blurb: "For a working garage with a front desk, a store and a workshop.",
     limits: ["1 branch", "15 staff", "500 vehicles a month"],
@@ -65,7 +73,7 @@ export const plans = [
     code: "business",
     name: "Business",
     monthly: 4999,
-    yearly: 4150,
+    yearly: yearlyOf(4999),
     blurb: "For owners running more than one location.",
     limits: ["5 branches", "50 staff", "2,500 vehicles a month"],
     includes: ["Everything in Professional", "Branch switching and per-branch stock", "Activity logs"],

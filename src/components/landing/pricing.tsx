@@ -6,7 +6,7 @@ import { useCountUp } from "@/components/landing/count-up";
 import { idx, RollLabel } from "@/components/landing/motion";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { GST_RATE, plans } from "@/config/site";
+import { GST_RATE, plans, YEARLY_DISCOUNT } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 type Billing = "monthly" | "yearly";
@@ -46,7 +46,7 @@ export function Pricing() {
               )}
             >
               {label}
-              {value === "yearly" ? <span className="txt-compact-xsmall text-ui-fg-muted">Save up to 17%</span> : null}
+              {value === "yearly" ? <span className="txt-compact-xsmall text-ui-fg-muted">Save {YEARLY_DISCOUNT}%</span> : null}
             </button>
           );
         })}
