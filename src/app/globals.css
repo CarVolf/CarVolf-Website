@@ -14,7 +14,7 @@
  *   4. Tailwind     bg-ui-bg-base…    utilities generated from layer 2 (Medusa's `ui-` prefix)
  */
 
-/* Light by default, as in the dashboard: dark tokens apply only under a .dark class, which the site never sets. */
+/* Dark tokens apply under a .dark class. The marketing site sets it on <html> (layout.tsx) and is dark only. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------- 1. Primitives ---------- */
@@ -648,7 +648,7 @@
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
 }
@@ -977,3 +977,136 @@ html {
 .tone-purple { --tone-bg: var(--tag-purple-bg); --tone-fg: var(--tag-purple-text); --tone-border: var(--tag-purple-border); }
 .tone-orange { --tone-bg: var(--tag-orange-bg); --tone-fg: var(--tag-orange-text); --tone-border: var(--tag-orange-border); }
 .tone-green { --tone-bg: var(--tag-green-bg); --tone-fg: var(--tag-green-text); --tone-border: var(--tag-green-border); }
+
+/* ---------- Dark showcase ----------
+ * The marketing site is dark only: a full-bleed video hero under a floating glass nav, one
+ * gradient phrase per heading, and product screens shown inside phone and browser frames.
+ */
+:root {
+  /* Brand blue to periwinkle. Both ends clear 6.5:1 on --gh-grey-950. */
+  --brand-gradient: linear-gradient(100deg, var(--cv-blue-400) 0%, #8fb8ff 45%, var(--gh-periwinkle) 100%);
+}
+
+/* Glows and floating chips reach past their columns on purpose. Clip them at the page edge so a
+   phone never lays the page out wider than its screen. On <main>, not <body>: body overflow is handed
+   to the viewport, where it doesn't stop the widening. Clip, unlike hidden, keeps sticky working. */
+main {
+  overflow-x: clip;
+}
+
+/* Sideways card rows on phones (pricing): no scrollbar, cards snap into place. */
+.snap-row {
+  scrollbar-width: none;
+}
+.snap-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* A phrase in a heading painted with the brand gradient. */
+.text-gradient {
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Frosted panel over video or a dark section. */
+.glass {
+  background: rgb(18 18 18 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background: rgb(18 18 18 / 0.92);
+  }
+}
+
+/* A soft coloured glow behind a product screen, in the row's tone. */
+.tone-glow {
+  background: radial-gradient(60% 55% at 50% 50%, color-mix(in srgb, var(--tone-fg) 22%, transparent), transparent 72%);
+}
+
+/* Small caption under a section intro: a short rule, then spaced capitals. */
+.caption-rule {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.caption-rule::before {
+  content: "";
+  width: 3rem;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+/* Device frames for product screens. */
+.phone-frame {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  border-radius: 44px;
+  padding: 10px;
+  background: #0b0b0b;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.6),
+    0 30px 60px -20px rgb(0 0 0 / 0.8);
+}
+.phone-frame > .phone-screen {
+  overflow: hidden;
+  border-radius: 34px;
+  background: var(--bg-base);
+}
+.browser-frame {
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0b0b0b;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8);
+}
+
+/* Hero headline: one role at a time fades up in the same spot. Every word shares one grid cell,
+   so the line keeps the width of the longest and nothing below it moves. */
+.rotate-words {
+  display: inline-grid;
+}
+.rotate-words > span {
+  grid-area: 1 / 1;
+}
+.rotate-words > span:not(:first-child) {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rotate-words > span {
+    opacity: 0;
+    animation: cv-rotate-word calc(var(--n) * 3s) var(--ease-standard) infinite both;
+    animation-delay: calc(var(--i) * 3s);
+  }
+  .rotate-words > span:not(:first-child) {
+    visibility: visible;
+  }
+}
+@keyframes cv-rotate-word {
+  0% {
+    opacity: 0;
+    translate: 0 0.35em;
+  }
+  4%,
+  21% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  25%,
+  100% {
+    opacity: 0;
+    translate: 0 -0.35em;
+  }
+}

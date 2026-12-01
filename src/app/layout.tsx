@@ -29,12 +29,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#121212",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${googleSansFlex.variable} ${googleSansCode.variable}`}>
+    <html lang="en-IN" className={`dark ${googleSansFlex.variable} ${googleSansCode.variable}`}>
       <body className="min-h-dvh">
         {children}
         <ScrollStart />
