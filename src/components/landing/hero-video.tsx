@@ -64,7 +64,7 @@ export function HeroVideo() {
       disablePictureInPicture
       disableRemotePlayback
     >
-      <source src="/media/hero-garage.webm" type="video/webm" />
+      {/* MP4 (H.264) only: every current browser plays it, and it's encoded without ffmpeg (README → Hero video). */}
       <source src="/media/hero-garage.mp4" type="video/mp4" />
     </video>
   );

@@ -57,32 +57,35 @@ A muted, looping garage clip plays behind the hero headline (`src/components/lan
 
 | File | Format | Size |
 | --- | --- | --- |
-| `hero-garage.webm` | VP9, 1280×720, 30 fps, 11.9 s, no audio | ~390 KB |
-| `hero-garage.mp4` | H.264 High, 1280×720, 30 fps, faststart, no audio | ~680 KB |
-| `hero-garage-poster.jpg` | First frame of the loop | ~55 KB |
+| `hero-garage.mp4` | H.264 High, 1280×720, 30 fps, 11.8 s, ~0.9 Mbps, web-optimised (moov first), no audio | ~1.3 MB |
+| `hero-garage-poster.jpg` | First frame of the loop | ~75 KB |
 
-**Source and license:** "Car Mechanic Entering a Garage" by Artem Podrez on Pexels, https://www.pexels.com/video/8986491/ (downloaded 1 December 2026). It is used under the [Pexels License](https://www.pexels.com/license/): free for commercial use, attribution not required, modification allowed. The license doesn't allow selling unaltered copies, implying that people shown endorse CarVolf, or redistributing the clip on other stock sites. The mechanic seen in the clip isn't presented as CarVolf staff or a customer.
+MP4 only: every current browser plays H.264, so there's no WebM copy.
 
-**Edits:** seconds 6–19.1 of the original, with the last 1.2 s crossfaded into the start so the loop has no visible jump. Re-encode with ffmpeg:
+**Source and license:** supplied by the CarVolf team as `hero_video.mp4` (4K, 13 s) on 1 December 2026. TODO: record where the clip comes from (shot in-house, or which stock site and clip) and its license here before relying on it commercially.
+
+**Edits:** the original's last 1.2 s are crossfaded into its first 1.2 s, so the loop is 11.8 s long and has no visible jump (the clip starts with the bonnet closed and ends with it open). The audio is dropped and the clip is scaled from 4K to 720p.
+
+**Re-encode** with the Swift scripts in `scripts/hero-video/`. They use macOS's own AVFoundation, so no ffmpeg is needed:
 
 ```bash
-FC="[0:v]fps=30,scale=1280:720:flags=lanczos,split[s1][s2];[s1]trim=7.2:19.1,setpts=PTS-STARTPTS[a];[s2]trim=6:7.2,setpts=PTS-STARTPTS[b];[a][b]xfade=transition=fade:duration=1.2:offset=10.7,format=yuv420p[v]"
-ffmpeg -i source.mp4 -filter_complex "$FC" -map "[v]" -t 11.9 -an -c:v libx264 -preset slow -crf 27 -profile:v high -movflags +faststart public/media/hero-garage.mp4
-ffmpeg -i source.mp4 -filter_complex "$FC" -map "[v]" -t 11.9 -an -c:v libvpx-vp9 -crf 38 -b:v 0 -row-mt 1 public/media/hero-garage.webm
-ffmpeg -i public/media/hero-garage.mp4 -frames:v 1 -q:v 4 public/media/hero-garage-poster.jpg
+swift scripts/hero-video/loop.swift source.mp4 public/media/hero-garage.mp4 900000 1.2 public/media/hero-garage-poster.jpg
+swift scripts/hero-video/luma.swift public/media/hero-garage.mp4
 ```
+
+The arguments are the bitrate in bits per second and the crossfade length in seconds. `luma.swift` measures how bright the clip gets behind the hero text and prints the contrast each scrim strength would give; see Readability below.
 
 **Loading and fallbacks:** the HTML ships with `preload="none"` and only the poster, so the video never holds up first paint, and without JavaScript the poster is all that shows. After load, the clip starts only on screens 640px and wider, when reduced motion isn't requested and Save-Data is off. Phones and reduced-motion visitors keep the poster. The clip pauses when the hero scrolls out of view.
 
-**Readability:** the clip plays full-bleed behind the hero under a 60% black scrim, and the bottom 40% fades into the page background. The figures below are worked out against a pure-white frame, the theoretical worst case; they weren't measured frame by frame against this clip. The real footage is a dim garage and far darker than white.
+**Readability:** the clip plays full-bleed behind the hero under a 60% black scrim, and the bottom 40% fades into the page background. Measured with `luma.swift`: frames every 0.25 s, the brightest 1% of pixels in the text area (the middle 70% of the frame). The brightest frame peaks at relative luminance 0.49, which gives:
 
-| Text | Worst case on white |
+| Text | Contrast on the brightest frame |
 | --- | --- |
-| Headline (white) | 5.7:1 |
-| Lead (80% white) | about 4.4:1 |
-| Small print under the buttons (70% white) | about 3.8:1 |
+| Headline (white) | 8.9:1 |
+| Lead (80% white) | 6.4:1 |
+| Small print under the buttons (70% white) | 5.3:1 |
 
-If you swap in brighter footage, measure those texts against its brightest frames, and raise the scrim (`bg-black/60` in `page.tsx`) if they drop below 4.5:1.
+All of these pass AA (4.5:1). The 4K original is brighter in its first second (a white bonnet, luminance 0.70), but in the loop those frames appear only during the crossfade, blended with darker footage. If you swap the clip, run `luma.swift` on the new file, and raise the scrim (`bg-black/60` in `page.tsx`) if the 70% white figure drops below 4.5:1.
 
 ## Business details
 
