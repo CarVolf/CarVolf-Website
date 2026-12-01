@@ -19,13 +19,53 @@ function MockCard({ title, meta, children }: { title: string; meta?: string; chi
   );
 }
 
-/** A floating detail chip, in the style of the dashboard's flyouts. */
+/** A phone around a mock: a notch and status bar, the screen edge to edge. */
+export function PhoneFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="phone-frame">
+      <div className="phone-screen">
+        <div aria-hidden className="relative flex h-9 items-center justify-between px-6 txt-compact-xsmall-plus txt-numeric text-ui-fg-base">
+          <span>9:41</span>
+          <span className="absolute top-2 left-1/2 h-5 w-20 -translate-x-1/2 rounded-full bg-black" />
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-3 rounded-[2px] bg-ui-fg-base" />
+            <span className="h-2 w-4 rounded-[2px] hairline border-ui-fg-base" />
+          </span>
+        </div>
+        {/* The mock's own card edge would double the screen edge. */}
+        <div className="pb-4 [&>div]:rounded-none [&>div]:border-x-0 [&>div]:border-b-0">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** A browser window around a mock, on the app's own address. */
+export function BrowserFrame({ children, address }: { children: React.ReactNode; address: string }) {
+  return (
+    <div className="browser-frame w-full max-w-lg">
+      <div aria-hidden className="flex h-10 items-center gap-3 px-4">
+        <span className="flex gap-1.5">
+          <span className="size-2.5 rounded-full bg-white/20" />
+          <span className="size-2.5 rounded-full bg-white/20" />
+          <span className="size-2.5 rounded-full bg-white/20" />
+        </span>
+        <span className="mx-auto flex h-6 max-w-56 flex-1 items-center justify-center rounded-md bg-white/8 px-3 txt-compact-xsmall text-ui-fg-muted">
+          {address}
+        </span>
+        <span className="w-[42px]" />
+      </div>
+      <div className="[&>div]:rounded-none [&>div]:border-x-0 [&>div]:border-b-0">{children}</div>
+    </div>
+  );
+}
+
+/** A floating detail chip over a device frame, frosted like the nav. */
 export function FloatChip({ label, value, className, delay = 0 }: { label: string; value: string; className?: string; delay?: number }) {
   return (
     <div
       style={{ "--float-delay": `${delay}s` } as React.CSSProperties}
       className={
-        "float-chip absolute z-10 hidden rounded-menu hairline border-ui-border-base bg-ui-bg-base px-3.5 py-2.5 shadow-elevation-flyout sm:block " +
+        "float-chip glass absolute z-10 hidden rounded-[14px] px-4 py-3 shadow-elevation-modal sm:block " +
         (className ?? "")
       }
     >
