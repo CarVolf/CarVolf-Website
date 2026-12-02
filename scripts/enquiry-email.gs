@@ -35,6 +35,8 @@ var COLUMNS = [
   ["city", "City"],
   ["state", "State"],
   ["cityTier", "City Tier"],
+  // Branches to Best Time to Call: no longer asked on the form (December 2026). The columns stay so
+  // older rows keep their place; new rows leave them empty.
   ["branches", "Branches"],
   ["volume", "Vehicles a Month"],
   ["plan", "Plan of Interest"],
@@ -127,10 +129,6 @@ function sendEmail(q) {
     "Email:           " + (email || "-"),
     "Garage:          " + clean(q.garage, 120),
     "Location:        " + location + (q.cityTier ? " (" + clean(q.cityTier, 10) + ")" : ""),
-    "Branches:        " + (clean(q.branches, 20) || "-"),
-    "Vehicles/month:  " + (clean(q.volume, 20) || "-"),
-    "Plan:            " + (clean(q.plan, 20) || "-"),
-    "Best time:       " + (clean(q.demoTime, 20) || "-"),
     "",
     "Message:",
     clean(q.message, 1000) || "-",

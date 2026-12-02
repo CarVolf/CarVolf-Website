@@ -8,7 +8,7 @@ rules_version = '2';
 //
 // Collection: enquiries
 // Document ID: auto-generated
-// Fields (all required, no others allowed):
+// Fields (all required unless marked optional; no others allowed):
 //   - name: string, 1-80 chars
 //   - mobile: string, "+91" followed by 10 digits starting 6-9
 //   - email: string, 0-120 chars (empty when not given)
@@ -16,13 +16,15 @@ rules_version = '2';
 //   - state: string, one of India's states and union territories
 //   - city: string, 1-60 chars
 //   - cityTier: "Tier 1" | "Tier 2" | "Other"
+//   - message: string, 0-1000 chars
+//   - page: string, 0-200 chars (the page the form was sent from)
+//   - submittedAt: timestamp, must equal the server time of the write
+// Optional legacy fields, sent only by the form before December 2026. Still accepted (and checked)
+// so a visitor with the old page open can submit while a deploy is in progress:
 //   - branches: "1" | "2 to 5" | "6 or more"
 //   - volume: "Under 25" | "25 to 100" | "100 to 500" | "500+"
 //   - plan: "Free" | "Professional" | "Business" | "Enterprise" | "Not sure"
 //   - demoTime: "" | "Morning" | "Afternoon" | "Evening"
-//   - message: string, 0-1000 chars
-//   - page: string, 0-200 chars (the page the form was sent from)
-//   - submittedAt: timestamp, must equal the server time of the write
 //
 // Access
 //   - Visitors to the public website (no sign-in) may CREATE one valid enquiry.
@@ -41,11 +43,17 @@ service cloud.firestore {
       return v is string && v in options;
     }
 
+    // An optional field: absent, or present and one of the allowed values.
+    function optionalOneOf(d, key, options) {
+      return !(key in d) || oneOf(d[key], options);
+    }
+
     function isValidEnquiry(d) {
       return d.keys().hasOnly(["name", "mobile", "email", "garage", "state", "city", "cityTier",
-                               "branches", "volume", "plan", "demoTime", "message", "page", "submittedAt"])
+                               "message", "page", "submittedAt",
+                               "branches", "volume", "plan", "demoTime"])
         && d.keys().hasAll(["name", "mobile", "email", "garage", "state", "city", "cityTier",
-                            "branches", "volume", "plan", "demoTime", "message", "page", "submittedAt"])
+                            "message", "page", "submittedAt"])
         && str(d.name, 1, 80)
         && d.mobile is string && d.mobile.matches('^\\+91[6-9][0-9]{9}$')
         && str(d.email, 0, 120)
@@ -54,10 +62,10 @@ service cloud.firestore {
         && oneOf(d.state, ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"])
         && str(d.city, 1, 60)
         && oneOf(d.cityTier, ["Tier 1", "Tier 2", "Other"])
-        && oneOf(d.branches, ["1", "2 to 5", "6 or more"])
-        && oneOf(d.volume, ["Under 25", "25 to 100", "100 to 500", "500+"])
-        && oneOf(d.plan, ["Free", "Professional", "Business", "Enterprise", "Not sure"])
-        && oneOf(d.demoTime, ["", "Morning", "Afternoon", "Evening"])
+        && optionalOneOf(d, "branches", ["1", "2 to 5", "6 or more"])
+        && optionalOneOf(d, "volume", ["Under 25", "25 to 100", "100 to 500", "500+"])
+        && optionalOneOf(d, "plan", ["Free", "Professional", "Business", "Enterprise", "Not sure"])
+        && optionalOneOf(d, "demoTime", ["", "Morning", "Afternoon", "Evening"])
         && str(d.message, 0, 1000)
         && str(d.page, 0, 200)
         && d.submittedAt == request.time;
