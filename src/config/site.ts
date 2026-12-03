@@ -9,7 +9,7 @@ export const site = {
   tagline: "Garage management software for car service garages in India",
   /** Where "Garage Login" goes: the dashboard app. */
   appUrl: "https://garage.carvolf.com",
-  email: "hello@carvolf.com", // shown on the website; contact requests are emailed to carvolfgarage@gmail.com (scripts/enquiry-email.gs)
+  email: "hello@carvolf.com", // shown on the website; contact requests are emailed to the team (scripts/enquiry-email.gs)
   /** Hidden for now: an empty value hides it everywhere. E.164 without "+" for wa.me, e.g. 919876543210 */
   whatsapp: "",
   /** Hidden for now: an empty value hides it everywhere. */

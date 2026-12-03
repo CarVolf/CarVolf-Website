@@ -143,18 +143,18 @@ https://carvolf-garage.web.app/admin edits all the text on the home page: hero, 
 - Fixed by the design and not editable: the number of roles (4), facts (4), steps (6), feature bands (6, each with its own product screen in code) and plans (4, linked to the dashboard's plan codes), the product screens, the photos themselves (pick from the six in `public/media/photos`), the video and the colours. Icons are picked from the list in `src/content/icons.ts`.
 - New fields added to the schema later come from `defaults.ts` until someone edits them, so older saved content keeps working.
 
-**Who can sign in.** With Google, or with an email and password. Either way, only addresses on the allow-list with a confirmed email can publish or read enquiries; `firestore.rules` enforces this, not the page.
-- **Add an admin:** Firebase console → Firestore → database `website` → collection `admins` → add a document whose **ID is the email address in lower case** (the console wants one field; add any, e.g. `note` = `admin`, the rules don't read it). Remove the document to remove the admin. Nobody can change this list from the website.
-- **Google sign-in (one-time setup):** Authentication → Sign-in method → enable **Google**. Under Authentication → Settings → Authorized domains, make sure `carvolf-garage.web.app` (and any custom domain the site uses) is listed.
-- **Email and password (one-time setup):**
-  1. Authentication → Sign-in method → enable **Email/Password** (leave "Email link" off).
-  2. Authentication → Settings → User actions → **untick "Enable create (sign-up)"**, so nobody can create an account from the site. Accounts are then created only in the console.
-- **Give someone a password login:**
-  1. Authentication → Users → **Add user**: their email, and any long random password (they never need it; don't send it to them).
-  2. Add their email to `admins` as above.
-  3. They open `/admin`, type their email and press **Set or reset password**. Firebase emails them a link where they choose their own password. Completing it also confirms their email, which the rules require; until then the admin says "Confirm your email address first".
-  4. They sign in with that email and password. Forgotten passwords use the same link.
-- The emails come from Firebase's default sender (noreply@carvolf-garage.firebaseapp.com); the text can be changed under Authentication → Templates. Ask them to check spam the first time.
+**Who can sign in.** Email and password only. Only addresses on the allow-list with a confirmed email can publish or read enquiries; `firestore.rules` enforces this, not the page.
+
+**One-time setup (Firebase console, project carvolf-garage):**
+1. **Authentication → Get started** (once per project; until then every sign-in fails with "Sign-in isn't set up").
+2. Authentication → Sign-in method → **Email/Password** → enable (leave "Email link" off).
+3. Authentication → Settings → User actions → **untick "Enable create (sign-up)"**, so accounts can only be created in the console.
+
+**Add an admin:**
+1. Authentication → Users → **Add user**: their email and a password (you type it there; or a long random one if they'll set their own).
+2. Firestore → database `website` → collection `admins` → add a document whose **ID is the email in lower case** (the console wants one field; add any, e.g. `note` = `admin`, the rules don't read it). Remove the document to remove the admin; nobody can change this list from the website.
+3. **Confirm the email** (the rules require it). Either they sign in at `/admin` and press **Send confirmation email**, then open the link; or they press **Set or reset password** on the sign-in screen and set a password from the emailed link, which confirms it too. Then they sign in again.
+- Forgotten passwords use Set or reset password. Emails come from noreply@carvolf-garage.firebaseapp.com (text under Authentication → Templates); check spam the first time. The address must be able to receive email.
 
 **Safety nets.**
 - Each publish has a version number. The rules accept only the next number, so if two people edit at once, the second publish is refused instead of overwriting the first, and the admin says who published.
@@ -172,7 +172,7 @@ NEXT_PUBLIC_FIREBASE_EMULATORS=1 npm run build
 npx -y serve@14.2.4 out -l 3204
 ```
 
-Add an admin to the emulator (`curl -X PATCH -H "Authorization: Bearer owner" -H "Content-Type: application/json" -d '{"fields":{}}' http://127.0.0.1:8080/v1/projects/carvolf-garage/databases/website/documents/admins/admin@example.com`), open http://localhost:3204/admin and sign in as that address (in emulator builds, Sign in with Google asks for an email instead of opening Google). To test a password login, create the account in the emulator (`curl -X POST -H "Authorization: Bearer owner" -H "Content-Type: application/json" -d '{"email":"admin@example.com","password":"any-password"}' http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/carvolf-garage/accounts`); set-password links appear at http://127.0.0.1:9099/emulator/v1/projects/carvolf-garage/oobCodes instead of being emailed. Never deploy an emulator build: run a normal `npm run build` before deploying.
+Add an admin to the emulator (`curl -X PATCH -H "Authorization: Bearer owner" -H "Content-Type: application/json" -d '{"fields":{}}' http://127.0.0.1:8080/v1/projects/carvolf-garage/databases/website/documents/admins/admin@example.com`), open http://localhost:3204/admin and sign in as that address. Create the account in the emulator (`curl -X POST -H "Authorization: Bearer owner" -H "Content-Type: application/json" -d '{"email":"admin@example.com","password":"any-password"}' http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/carvolf-garage/accounts`); set-password links appear at http://127.0.0.1:9099/emulator/v1/projects/carvolf-garage/oobCodes instead of being emailed. Never deploy an emulator build: run a normal `npm run build` before deploying.
 
 **Limits to know.**
 - Each page view makes one Firestore read for `content/live`. The free Spark plan includes 50,000 reads a day, shared with the admin; past that, the page keeps the content built into it until the quota resets. Redeploy after big edits so the baked copy is current.
@@ -191,7 +191,25 @@ Spam filters in the browser: a hidden field bots fill in, a minimum fill time of
 
 **Reading enquiries:** the admin panel's Enquiries tab, or Firebase console → Firestore → choose database `website` → `enquiries`. Delete protection is on for the database.
 
-**Google Sheet and email copy:** after an enquiry is saved, the browser also posts it to a Google Apps Script web app (`scripts/enquiry-email.gs`). The script adds a row to the Google Sheet **CV Business Request** (created in the script owner's Drive the first time; run `setup` once to create it and see its link) and emails the request to carvolfgarage@gmail.com with the customer's email as Reply-To. The Sheet and recipient are fixed in the script, fields are checked there, cells are stored as text, and daily caps (500 rows, 60 emails) stop a flood. Neither step is awaited by the page: if both fail, the enquiry is still in Firestore. Its web app URL is in `.env.production` as `NEXT_PUBLIC_ENQUIRY_EMAIL_URL` (committed on purpose: it is public in the page anyway). Use the deployment's `/exec` URL with access *Anyone*; a `/dev` or library link won't work. The website shows hello@carvolf.com.
+**Google Sheet and email copy:** after an enquiry is saved, the browser also posts it to a Google Apps Script web app (`scripts/enquiry-email.gs`). The script adds a row to the Google Sheet **CV Business Request** (created in the script owner's Drive the first time; run `setup` once to create it and see its link) and emails the request to the team inbox set in `NOTIFY_TO` in the script, with the customer's email as Reply-To. The Sheet and recipient are fixed in the script, fields are checked there, cells are stored as text, and daily caps (500 rows, 60 emails) stop a flood. Neither step is awaited by the page: if both fail, the enquiry is still in Firestore. Its web app URL is in `.env.production` as `NEXT_PUBLIC_ENQUIRY_EMAIL_URL` (committed on purpose: it is public in the page anyway). Use the deployment's `/exec` URL with access *Anyone*; a `/dev` or library link won't work. The website shows hello@carvolf.com.
+
+## Security
+
+**No secrets are in this repository** (checked December 2026, including git history): no passwords, private keys, service-account files or tokens. Admin passwords live only in Firebase Authentication, set by each admin. Test files use `example.com` addresses and emulator-only credentials.
+
+**Values that are public on purpose.** A static site has no server to hide anything, so anything the browser uses is visible to visitors anyway. Moving these to environment variables would not hide them; they are protected by rules and restrictions instead:
+- **Firebase web config** (`src/lib/firebase.ts`: API key, project and app IDs). It only identifies the project; what anyone can do is decided by `firestore.rules` and Firebase Authentication. **Restrict the key** (one-time): Google Cloud console → APIs & Services → Credentials → the "Browser key" for carvolf-garage →
+  - Application restrictions: *Websites*: `https://carvolf-garage.web.app/*`, `https://carvolf-garage.firebaseapp.com/*`, any custom domain, and `http://localhost:*/*` for local builds.
+  - API restrictions: *Restrict key* to Cloud Firestore API, Identity Toolkit API and Token Service API.
+- **Apps Script web app URL** (`.env.production`). Anyone can post to it; the script checks every field, fixes the recipient and Sheet, stores cells as text and caps rows and emails per day. An older deployment URL is still in the git history: in the Apps Script editor, Deploy → Manage deployments → **archive every deployment except the current one**, so old URLs stop working.
+- **The team inbox** (`NOTIFY_TO` in `scripts/enquiry-email.gs`) runs inside Google Apps Script and is never sent to visitors.
+
+**Admin panel.** `/admin` isn't linked from the site and is sent with `noindex`, but hiding it is not the protection: sign-in, a confirmed email and the `admins` allow-list (enforced by `firestore.rules`, tested by `npm run test:rules`) are. In Firebase Authentication → Settings, also turn on a **password policy** (at least 12 characters) and keep **email enumeration protection** on, and keep sign-up turned off (see Admin panel).
+
+**Known limits.**
+- The CSP allows inline scripts (`'unsafe-inline'`): Next.js static export needs them. All page text is rendered as plain text, never as HTML.
+- The contact form and the public `content/live` read can't be rate-limited per visitor by rules. On the free plan, abuse can use up the daily quota (the page then falls back to its built-in content) but can't run up a bill. Firebase App Check (reCAPTCHA) is the next step if spam appears.
+- `npm audit` reports `@grpc/grpc-js` (high) through `firebase`. It is used only by the server-side Firestore SDK; this site uses the Lite SDK and REST, so it is neither bundled nor run. npm's suggested fix downgrades Firebase to v9, so it's left as is until Firebase updates it.
 
 ## Hosting (Firebase Hosting)
 
@@ -202,7 +220,7 @@ npm run build
 npx -y firebase-tools@latest deploy --only hosting,firestore --project carvolf-garage
 ```
 
-The Content-Security-Policy allows Google sign-in for the admin panel (`apis.google.com` scripts, the `carvolf-garage.firebaseapp.com` sign-in frame, and the Identity Toolkit and Secure Token APIs). `/admin` is also sent with `X-Robots-Tag: noindex`.
+The Content-Security-Policy allows the admin panel's sign-in (the Identity Toolkit and Secure Token APIs). `/admin` is also sent with `X-Robots-Tag: noindex`.
 
 There's no CI: merging into `main` doesn't update the live site. Build and deploy from an up-to-date `main` after each merge, or the live site and `main` drift apart. Deploying an unmerged branch also works, but the next deploy from `main` replaces it.
 
