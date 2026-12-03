@@ -129,7 +129,46 @@ sips -s format jpeg -s formatOptions 60 --resampleWidth 640 crop.jpg --out publi
 
 ## Business details
 
-All contact details are in `src/config/site.ts`. Values starting with `TODO` are placeholders. While a value is a placeholder, its links point to `#contact` instead of a dead address. Plan prices mirror the dashboard seed (`CarVolf/scripts/lib/masters.ts`).
+The built-in contact details are in `src/config/site.ts`, and everything else on the page is in `src/content/defaults.ts`. Both can be changed from the admin panel (below) without touching code. Values starting with `TODO` are placeholders: while a value is a placeholder, its links point to `#contact` instead of a dead address. Plan prices mirror the dashboard seed (`CarVolf/scripts/lib/masters.ts`): changing a price in the admin panel doesn't change what the dashboard charges.
+
+## Admin panel (`/admin`)
+
+https://carvolf-garage.web.app/admin edits all the text on the home page: hero, facts, How It Works, the six feature bands (text, photo choice, chips), modules, pricing and plans, FAQ, call to action, contact section, business details and the search listing. It also lists Book a Demo enquiries (with CSV download) and keeps the history of every publish.
+
+**How content reaches the page.** All page content is one JSON document, `content/live`, in the `website` Firestore database, checked against `src/content/schema.ts`.
+- **Publish** in the admin saves it, and it shows on the live site straight away: after load, the page fetches `content/live` once (Firestore REST, no SDK) and switches to it if its version is newer than the copy built into the page.
+- **Every build** reads `content/live` and bakes it into the HTML, so search engines and the first paint see the latest text. The build log says which version it baked. If it can't be read (offline, not published yet, or it fails the schema), the build uses the built-in content and prints a warning.
+- So after a save, visitors may briefly see the previous text until the new copy loads; the next deploy removes that. The search listing (title and description) is in the page's `<head>`, so it changes only on the next deploy.
+- Content that fails the schema is never shown; the page keeps what it had. Text is rendered as plain text (no HTML), and links are only built from checked values (https, mailto, tel, wa.me).
+- Fixed by the design and not editable: the number of roles (4), facts (4), steps (6), feature bands (6, each with its own product screen in code) and plans (4, linked to the dashboard's plan codes), the product screens, the photos themselves (pick from the six in `public/media/photos`), the video and the colours. Icons are picked from the list in `src/content/icons.ts`.
+- New fields added to the schema later come from `defaults.ts` until someone edits them, so older saved content keeps working.
+
+**Who can sign in.** Sign in with Google. Only addresses on the allow-list can publish or read enquiries; `firestore.rules` enforces this, not the page.
+- **Add an admin:** Firebase console → Firestore → database `website` → collection `admins` → add a document whose **ID is the Google email address in lower case** (no fields needed). Remove the document to remove the admin. Nobody can change this list from the website.
+- **One-time setup:** Firebase console → Authentication → Sign-in method → enable **Google**. Under Authentication → Settings → Authorized domains, make sure `carvolf-garage.web.app` (and any custom domain the site uses) is listed.
+
+**Safety nets.**
+- Each publish has a version number. The rules accept only the next number, so if two people edit at once, the second publish is refused instead of overwriting the first, and the admin says who published.
+- Every publish also writes a copy to `contentHistory`. The History tab lists the last 25; Restore loads one into the editor, and Publish makes it live again.
+- Unsaved edits trigger a warning before leaving the page. Discard returns to the live version.
+- The CSV download escapes values that start with `=`, `+`, `-` or `@`, so a spreadsheet doesn't run them as formulas.
+
+**Rules tests.** `npm run test:rules` starts the Firestore emulator and checks the rules: who can read and publish content, version checks, the history copy, the admin list and enquiries.
+
+**Testing the admin locally.** Build against the Firebase emulators so nothing touches the live project:
+
+```bash
+npx -y firebase-tools@latest emulators:start --only firestore,auth --project carvolf-garage
+NEXT_PUBLIC_FIREBASE_EMULATORS=1 npm run build
+npx -y serve@14.2.4 out -l 3204
+```
+
+Add an admin to the emulator (`curl -X PATCH -H "Authorization: Bearer owner" -H "Content-Type: application/json" -d '{"fields":{}}' http://127.0.0.1:8080/v1/projects/carvolf-garage/databases/website/documents/admins/admin@example.com`), open http://localhost:3204/admin and sign in as that address (emulator builds ask for an email instead of opening Google). Never deploy an emulator build: run a normal `npm run build` before deploying.
+
+**Limits to know.**
+- Each page view makes one Firestore read for `content/live`. The free Spark plan includes 50,000 reads a day, shared with the admin; past that, the page keeps the content built into it until the quota resets. Redeploy after big edits so the baked copy is current.
+- Photo uploads aren't supported (new Storage buckets need the paid Blaze plan). To add a photo, add its files to `public/media/photos` and its name to `PHOTO_NAMES` in `src/content/schema.ts`.
+- An admin can still write `content/live` without the history copy by calling Firestore directly; the admin panel always writes both.
 
 ## Contact form
 
@@ -137,11 +176,11 @@ The Book a Demo form (`src/components/landing/enquiry-form.tsx`) validates with 
 
 State and City: State is chosen first. City lists only that state's Tier 1 and Tier 2 cities (Government of India HRA classification: X cities are Tier 1, Y cities are Tier 2), plus Other City for typing any other name. The list is in `src/lib/locations.ts`, and state names match the dashboard's location master. Each enquiry stores State, City and City Tier (Tier 1, Tier 2 or Other).
 
-**Security rules** (`firestore.rules`): visitors may only create an enquiry. Every write must have exactly the expected fields with valid types, lengths, allowed values, a valid Indian mobile number and the server's own timestamp. Nobody can read, change or delete enquiries from the website. If you add a form field, update the schema, `submit-enquiry.ts` and the rules together, then deploy the rules. The form no longer asks for Branches, Vehicles Serviced a Month, Plan of Interest or Best Time to Call (December 2026). The rules still accept those four as optional, checked fields, so a visitor with the old page open can still submit during a deploy; they can be dropped from the rules later. Always deploy the rules with or before the site (`--only hosting,firestore`): the new form is rejected by the old rules.
+**Security rules** (`firestore.rules`): visitors may only create an enquiry; admins (see Admin panel) may read them. Every write must have exactly the expected fields with valid types, lengths, allowed values, a valid Indian mobile number and the server's own timestamp. Nobody can change or delete enquiries from the website. If you add a form field, update the schema, `submit-enquiry.ts` and the rules together, then deploy the rules. The form no longer asks for Branches, Vehicles Serviced a Month, Plan of Interest or Best Time to Call (December 2026). The rules still accept those four as optional, checked fields, so a visitor with the old page open can still submit during a deploy; they can be dropped from the rules later. Always deploy the rules with or before the site (`--only hosting,firestore`): the new form is rejected by the old rules.
 
 Spam filters in the browser: a hidden field bots fill in, a minimum fill time of 3 seconds, and at most 3 sends per 10 minutes per browser. These are courtesy checks; the rules are the security boundary. Rules can't rate-limit by visitor, so for heavier spam protection turn on Firebase App Check (reCAPTCHA) later.
 
-**Reading enquiries:** Firebase console → Firestore → choose database `website` → `enquiries`. Delete protection is on for the database.
+**Reading enquiries:** the admin panel's Enquiries tab, or Firebase console → Firestore → choose database `website` → `enquiries`. Delete protection is on for the database.
 
 **Google Sheet and email copy:** after an enquiry is saved, the browser also posts it to a Google Apps Script web app (`scripts/enquiry-email.gs`). The script adds a row to the Google Sheet **CV Business Request** (created in the script owner's Drive the first time; run `setup` once to create it and see its link) and emails the request to carvolfgarage@gmail.com with the customer's email as Reply-To. The Sheet and recipient are fixed in the script, fields are checked there, cells are stored as text, and daily caps (500 rows, 60 emails) stop a flood. Neither step is awaited by the page: if both fail, the enquiry is still in Firestore. Its web app URL is in `.env.production` as `NEXT_PUBLIC_ENQUIRY_EMAIL_URL` (committed on purpose: it is public in the page anyway). Use the deployment's `/exec` URL with access *Anyone*; a `/dev` or library link won't work. The website shows hello@carvolf.com.
 
@@ -153,6 +192,8 @@ Project `carvolf-garage`, site https://carvolf-garage.web.app, on the free Spark
 npm run build
 npx -y firebase-tools@latest deploy --only hosting,firestore --project carvolf-garage
 ```
+
+The Content-Security-Policy allows Google sign-in for the admin panel (`apis.google.com` scripts, the `carvolf-garage.firebaseapp.com` sign-in frame, and the Identity Toolkit and Secure Token APIs). `/admin` is also sent with `X-Robots-Tag: noindex`.
 
 There's no CI: merging into `main` doesn't update the live site. Build and deploy from an up-to-date `main` after each merge, or the live site and `main` drift apart. Deploying an unmerged branch also works, but the next deploy from `main` replaces it.
 

@@ -15,3 +15,6 @@ next-env.d.ts
 # Firebase local state
 .firebase
 firebase-debug*.log
+
+# Firebase emulator logs
+*-debug.log

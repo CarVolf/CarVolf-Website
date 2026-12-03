@@ -6,7 +6,7 @@ import { useCountUp } from "@/components/landing/count-up";
 import { idx, RollLabel } from "@/components/landing/motion";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { GST_RATE, plans, YEARLY_DISCOUNT } from "@/config/site";
+import { yearlyOf, type SiteContent } from "@/content/schema";
 import { cn } from "@/lib/utils";
 
 type Billing = "monthly" | "yearly";
@@ -19,7 +19,8 @@ function PlanPrice({ price }: { price: number }) {
   return <span className="display-md txt-numeric text-ui-fg-base">{inr.format(Math.round(shown))}</span>;
 }
 
-export function Pricing() {
+export function Pricing({ pricing }: { pricing: SiteContent["pricing"] }) {
+  const { plans, gstRate, yearlyDiscount } = pricing;
   const [billing, setBilling] = useState<Billing>("monthly");
 
   return (
@@ -46,7 +47,7 @@ export function Pricing() {
               )}
             >
               {label}
-              {value === "yearly" ? <span className="txt-compact-xsmall text-ui-fg-muted">Save {YEARLY_DISCOUNT}%</span> : null}
+              {value === "yearly" && yearlyDiscount > 0 ? <span className="txt-compact-xsmall text-ui-fg-muted">Save {yearlyDiscount}%</span> : null}
             </button>
           );
         })}
@@ -59,8 +60,8 @@ export function Pricing() {
         className="snap-row -mx-4 flex w-[calc(100%+2rem)] snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:w-full md:snap-none md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-4"
       >
         {plans.map((plan, i) => {
-          const price = billing === "monthly" ? plan.monthly : plan.yearly;
-          const popular = "popular" in plan && plan.popular;
+          const price = billing === "monthly" ? plan.monthly : yearlyOf(plan.monthly, yearlyDiscount);
+          const popular = plan.popular;
           return (
             <li
               key={plan.code}
@@ -97,7 +98,7 @@ export function Pricing() {
                         ? `Billed yearly, ${inr.format(price * 12)}`
                         : "Billed monthly"}
                 </p>
-                {price ? <p className="txt-compact-xsmall text-ui-fg-muted">Includes {GST_RATE}% GST</p> : null}
+                {price ? <p className="txt-compact-xsmall text-ui-fg-muted">Includes {gstRate}% GST</p> : null}
               </div>
 
               <a
@@ -105,21 +106,21 @@ export function Pricing() {
                 className={cn(buttonVariants({ variant: popular ? "primary" : "secondary" }), "w-full")}
               >
                 <RollLabel>
-                  {plan.code === "free" ? "Start Free" : plan.code === "enterprise" ? "Talk to Sales" : `Choose ${plan.name}`}
+                  {plan.cta}
                 </RollLabel>
               </a>
 
               <div className="flex flex-col gap-3 hairline-t border-ui-border-base pt-5">
                 <ul className="flex flex-wrap gap-1.5">
-                  {plan.limits.map((l) => (
-                    <li key={l}>
+                  {plan.limits.map((l, j) => (
+                    <li key={j}>
                       <Badge>{l}</Badge>
                     </li>
                   ))}
                 </ul>
                 <ul data-stagger="" className="flex flex-col gap-2">
                   {plan.includes.map((f, j) => (
-                    <li key={f} style={idx(j)} className="flex gap-2.5 txt-compact-small text-ui-fg-base">
+                    <li key={j} style={idx(j)} className="flex gap-2.5 txt-compact-small text-ui-fg-base">
                       <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-ui-fg-interactive" strokeWidth={2} />
                       {f}
                     </li>

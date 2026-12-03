@@ -2,7 +2,6 @@ import { Menu } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { RollLabel } from "@/components/landing/motion";
 import { buttonVariants } from "@/components/ui/button";
-import { appLink } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 export const NAV = [
@@ -13,7 +12,8 @@ export const NAV = [
   { href: "#contact", label: "Contact" },
 ];
 
-export function SiteHeader() {
+/** `appUrl`: where Garage Login goes (the dashboard app). */
+export function SiteHeader({ appUrl }: { appUrl: string }) {
   return (
     // Floats over the hero video as a glass bar, and stays pinned while the page scrolls.
     <header className="fixed inset-x-0 top-0 z-30 px-2 pt-2 sm:px-5 sm:pt-4">
@@ -39,7 +39,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-0">
-          <a href={appLink()} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "transparent" }), "hidden sm:inline-flex")}>
+          <a href={appUrl} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "transparent" }), "hidden sm:inline-flex")}>
             Garage Login<span className="sr-only"> (opens in a new tab)</span>
           </a>
           <a href="#contact" className={buttonVariants({ variant: "primary" })}>
@@ -67,7 +67,7 @@ export function SiteHeader() {
                   </li>
                 ))}
                 <li className="sm:hidden">
-                  <a href={appLink()} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center rounded-inner px-3 txt-compact-medium text-ui-fg-base hover:bg-ui-bg-base-hover">
+                  <a href={appUrl} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center rounded-inner px-3 txt-compact-medium text-ui-fg-base hover:bg-ui-bg-base-hover">
                     Garage Login<span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 </li>
