@@ -54,7 +54,7 @@ const t1 = (name: string): TierCity => ({ name, tier: 1 });
 const t2 = (...names: string[]): TierCity[] => names.map((name) => ({ name, tier: 2 }));
 
 /** Tier 1 first, then Tier 2 alphabetically. States not listed have no Tier 1 or 2 city. */
-export const TIER_CITIES: Partial<Record<State, TierCity[]>> = {
+const TIER_CITIES: Partial<Record<State, TierCity[]>> = {
   "Andhra Pradesh": t2("Guntur", "Nellore", "Vijayawada", "Visakhapatnam"),
   Assam: t2("Guwahati"),
   Bihar: t2("Patna"),
@@ -115,7 +115,7 @@ export const TIER_CITIES: Partial<Record<State, TierCity[]>> = {
 /** Value of the "type it yourself" option in the city list. */
 export const OTHER_CITY = "__other__";
 
-export function isState(value: string): value is State {
+function isState(value: string): value is State {
   return (STATES as readonly string[]).includes(value);
 }
 

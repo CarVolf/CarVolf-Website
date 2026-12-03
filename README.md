@@ -88,7 +88,7 @@ The arguments are the bitrate in bits per second and the crossfade length in sec
 | Lead (80% white) | 6.4:1 |
 | Small print under the buttons (70% white) | 5.3:1 |
 
-All of these pass AA (4.5:1). The 4K original is brighter in its first second (a white bonnet, luminance 0.70), but in the loop those frames appear only during the crossfade, blended with darker footage. If you swap the clip, run `luma.swift` on the new file, and raise the scrim (`bg-black/60` in `page.tsx`) if the 70% white figure drops below 4.5:1.
+All of these pass AA (4.5:1). The 4K original is brighter in its first second (a white bonnet, luminance 0.70), but in the loop those frames appear only during the crossfade, blended with darker footage. If you swap the clip, run `luma.swift` on the new file, and raise the scrim (`bg-black/60` in `src/components/landing/home-page.tsx`) if the 70% white figure drops below 4.5:1.
 
 ## Photos
 

@@ -22,7 +22,7 @@ export const site = {
 
 type Business = { whatsapp: string; appUrl: string };
 
-export function isPlaceholder(value: string) {
+function isPlaceholder(value: string) {
   return value.startsWith("TODO");
 }
 
