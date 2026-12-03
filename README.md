@@ -78,7 +78,7 @@ swift scripts/hero-video/luma.swift public/media/hero-garage.mp4
 
 The arguments are the bitrate in bits per second and the crossfade length in seconds. `luma.swift` measures how bright the clip gets behind the hero text and prints the contrast each scrim strength would give; see Readability below.
 
-**Loading and fallbacks:** the HTML ships with `preload="none"` and only the poster, so the video never holds up first paint, and without JavaScript the poster is all that shows. After load, the clip starts only on screens 640px and wider, when reduced motion isn't requested and Save-Data is off. Phones and reduced-motion visitors keep the poster. The clip pauses when the hero scrolls out of view.
+**Loading and fallbacks:** the HTML ships with `preload="none"` and only the poster, so the video never holds up first paint, and without JavaScript the poster is all that shows. After load, the clip starts on every screen size, phones included (it is about 1.4 MB), unless reduced motion is requested or Save-Data is on; those visitors keep the poster, as do phones where the browser refuses autoplay (iOS Low Power Mode, for example). The clip pauses when the hero scrolls out of view.
 
 **Readability:** the clip plays full-bleed behind the hero under a 60% black scrim, and the bottom 40% fades into the page background. Measured with `luma.swift`: frames every 0.25 s, the brightest 1% of pixels in the text area (the middle 70% of the frame). The brightest frame peaks at relative luminance 0.49, which gives:
 
