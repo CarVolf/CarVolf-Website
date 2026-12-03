@@ -102,7 +102,7 @@ export function Pricing({ pricing }: { pricing: SiteContent["pricing"] }) {
               </div>
 
               <a
-                href={`?plan=${plan.code}#contact`}
+                href="#contact"
                 className={cn(buttonVariants({ variant: popular ? "primary" : "secondary" }), "w-full")}
               >
                 <RollLabel>

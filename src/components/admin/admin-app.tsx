@@ -8,11 +8,11 @@ import { Centered, Editor } from "@/components/admin/editor";
 import { Button } from "@/components/ui/button";
 import { fieldClass } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
-import { adminAuth, isAdmin, sendSetPasswordEmail, sendVerificationEmail, signIn, signInWithPassword, signOutAdmin } from "@/lib/admin";
+import { adminAuth, isAdmin, sendSetPasswordEmail, sendVerificationEmail, signInWithPassword, signOutAdmin } from "@/lib/admin";
 
 type AuthState =
   | { kind: "loading" }
-  | { kind: "signed-out"; error?: string }
+  | { kind: "signed-out" }
   | { kind: "checking"; user: User }
   | { kind: "not-allowed"; user: User }
   | { kind: "admin"; user: User };
@@ -30,19 +30,6 @@ export function AdminApp() {
       }),
     [],
   );
-
-  async function onSignIn() {
-    try {
-      await signIn();
-    } catch (err) {
-      const code = (err as { code?: string }).code ?? "";
-      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
-      setAuth({
-        kind: "signed-out",
-        error: code === "auth/popup-blocked" ? "The sign-in window was blocked. Allow pop-ups for this site and try again." : `Sign-in failed (${code || "unknown error"}).`,
-      });
-    }
-  }
 
   const user = "user" in auth ? auth.user : null;
 
@@ -76,15 +63,6 @@ export function AdminApp() {
             <p className="max-w-md txt-small text-ui-fg-subtle">Use an account that has been added to the admin list.</p>
             <div className="flex w-full max-w-sm flex-col gap-5 text-left">
               <PasswordSignIn />
-              <div className="flex items-center gap-3 txt-compact-xsmall text-ui-fg-muted">
-                <span className="h-px flex-1 bg-ui-border-base" />
-                or
-                <span className="h-px flex-1 bg-ui-border-base" />
-              </div>
-              <Button variant="secondary" size="large" onClick={() => void onSignIn()}>
-                Sign in with Google
-              </Button>
-              {auth.error ? <p role="alert" className="txt-small text-ui-fg-error">{auth.error}</p> : null}
             </div>
           </Centered>
         ) : auth.kind === "not-allowed" ? (
@@ -125,7 +103,8 @@ const PASSWORD_ERRORS: Record<string, string> = {
   "auth/invalid-email": "Enter a valid email address.",
   "auth/user-disabled": "This account has been turned off. Ask the site owner.",
   "auth/too-many-requests": "Too many attempts. Wait a few minutes, or set a new password with the link below.",
-  "auth/operation-not-allowed": "Email and password sign-in isn't turned on for this site yet.",
+  "auth/operation-not-allowed": "Email and password sign-in isn't turned on for this site yet (Firebase console → Authentication → Sign-in method).",
+  "auth/configuration-not-found": "Sign-in isn't set up for this site yet (Firebase console → Authentication → Get started).",
   "auth/network-request-failed": "No connection. Check your internet and try again.",
 };
 

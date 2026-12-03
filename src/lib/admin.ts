@@ -1,12 +1,11 @@
 import {
   connectAuthEmulator,
-  getAuth,
-  GoogleAuthProvider,
+  browserLocalPersistence,
+  indexedDBLocalPersistence,
+  initializeAuth,
   sendEmailVerification,
   sendPasswordResetEmail,
-  signInWithCredential,
   signInWithEmailAndPassword,
-  signInWithPopup,
   signOut,
   type Auth,
   type User,
@@ -32,30 +31,17 @@ import { AUTH_EMULATOR_URL, firebaseApp, websiteDb } from "@/lib/firebase";
 
 /*
  * Admin panel data access (only loaded on /admin). Who may do what is enforced by firestore.rules,
- * not here: signed in (Google, or email and password), a verified email, and a document for that
- * email in "admins".
+ * not here: signed in with an email and password, a verified email, and a document for that email
+ * in "admins".
  */
 
 let auth: Auth | undefined;
 export function adminAuth() {
   if (auth) return auth;
-  auth = getAuth(firebaseApp());
+  // No pop-up or redirect helper: sign-in is email and password only, so nothing loads from Google.
+  auth = initializeAuth(firebaseApp(), { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
   if (process.env.NEXT_PUBLIC_FIREBASE_EMULATORS === "1") connectAuthEmulator(auth, AUTH_EMULATOR_URL, { disableWarnings: true });
   return auth;
-}
-
-export async function signIn() {
-  if (process.env.NEXT_PUBLIC_FIREBASE_EMULATORS === "1") {
-    // Local testing: the Auth emulator accepts a made-up Google token, so no pop-up is needed.
-    const email = window.prompt("Auth emulator: sign in as (any email)", "admin@example.com");
-    if (!email) return;
-    const idToken = JSON.stringify({ sub: email, email, email_verified: true });
-    await signInWithCredential(adminAuth(), GoogleAuthProvider.credential(idToken));
-    return;
-  }
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" });
-  await signInWithPopup(adminAuth(), provider);
 }
 
 /**
