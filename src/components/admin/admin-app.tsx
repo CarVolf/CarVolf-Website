@@ -21,12 +21,17 @@ type AuthState =
 export function AdminApp() {
   const [auth, setAuth] = useState<AuthState>({ kind: "loading" });
 
+  /** Picks the screen for a signed-in user: the editor only for a confirmed admin. */
+  async function check(user: User) {
+    setAuth({ kind: "checking", user });
+    setAuth((await isAdmin(user)) ? { kind: "admin", user } : { kind: "not-allowed", user });
+  }
+
   useEffect(
     () =>
-      onAuthStateChanged(adminAuth(), async (user) => {
+      onAuthStateChanged(adminAuth(), (user) => {
         if (!user) return setAuth({ kind: "signed-out" });
-        setAuth({ kind: "checking", user });
-        setAuth((await isAdmin(user)) ? { kind: "admin", user } : { kind: "not-allowed", user });
+        void check(user);
       }),
     [],
   );
@@ -81,7 +86,7 @@ export function AdminApp() {
                   {auth.user.email} hasn&apos;t been confirmed yet. Open the link in the email we send you, then sign in again.
                   Setting your password with the &ldquo;Set or reset password&rdquo; link also confirms it.
                 </p>
-                <SendVerification user={auth.user} />
+                <SendVerification user={auth.user} onConfirmed={() => void check(auth.user)} />
               </>
             )}
             <Button variant="secondary" onClick={() => void signOutAdmin()}>
@@ -96,17 +101,34 @@ export function AdminApp() {
   );
 }
 
-const PASSWORD_ERRORS: Record<string, string> = {
+const AUTH_ERRORS: Record<string, string> = {
   "auth/invalid-credential": "Wrong email or password.",
   "auth/wrong-password": "Wrong email or password.",
   "auth/user-not-found": "Wrong email or password.",
   "auth/invalid-email": "Enter a valid email address.",
+  "auth/missing-password": "Enter your password.",
   "auth/user-disabled": "This account has been turned off. Ask the site owner.",
-  "auth/too-many-requests": "Too many attempts. Wait a few minutes, or set a new password with the link below.",
-  "auth/operation-not-allowed": "Email and password sign-in isn't turned on for this site yet (Firebase console → Authentication → Sign-in method).",
+  "auth/too-many-requests": "Firebase has paused this for a while after too many attempts. Wait about 30 minutes, then try once.",
+  "auth/quota-exceeded": "Firebase's daily email limit for this project has been reached. Try again tomorrow.",
+  "auth/operation-not-allowed": "Email and password sign-in isn't turned on (Firebase console → Authentication → Sign-in method).",
   "auth/configuration-not-found": "Sign-in isn't set up for this site yet (Firebase console → Authentication → Get started).",
-  "auth/network-request-failed": "No connection. Check your internet and try again.",
+  "auth/unauthorized-continue-uri": "This site's address isn't in Firebase's authorized domains (Authentication → Settings → Authorized domains).",
+  "auth/invalid-continue-uri": "This site's address isn't in Firebase's authorized domains (Authentication → Settings → Authorized domains).",
+  "auth/user-token-expired": "Your sign-in has expired. Sign out and sign in again.",
+  "auth/requires-recent-login": "Your sign-in has expired. Sign out and sign in again.",
+  "auth/network-request-failed": "No connection, or a browser extension blocked the request. Check your internet and try again.",
 };
+
+/**
+ * A readable message for a Firebase Auth error, always ending with Firebase's own code so a
+ * failure can be looked up. The full error also goes to the browser console.
+ */
+function authErrorMessage(err: unknown, fallback: string) {
+  console.error("[admin] auth error", err);
+  const code = (err as { code?: string }).code ?? "";
+  const text = AUTH_ERRORS[code] ?? fallback;
+  return code ? `${text} (${code})` : text;
+}
 
 /** Email and password sign-in, with a link that emails a set-password link to the typed address. */
 function PasswordSignIn() {
@@ -123,8 +145,7 @@ function PasswordSignIn() {
     try {
       await signInWithPassword(email, password);
     } catch (err) {
-      const code = (err as { code?: string }).code ?? "";
-      setMessage({ kind: "error", text: PASSWORD_ERRORS[code] ?? `Sign-in failed (${code || "unknown error"}).` });
+      setMessage({ kind: "error", text: authErrorMessage(err, "Sign-in failed.") });
       setBusy(false);
     }
   }
@@ -142,8 +163,7 @@ function PasswordSignIn() {
         text: `If ${email.trim()} has an admin account, a link to set your password is on its way. Check your inbox and spam folder.`,
       });
     } catch (err) {
-      const code = (err as { code?: string }).code ?? "";
-      setMessage({ kind: "error", text: PASSWORD_ERRORS[code] ?? `Couldn't send the email (${code || "unknown error"}).` });
+      setMessage({ kind: "error", text: authErrorMessage(err, "Couldn't send the email.") });
     }
   }
 
@@ -193,22 +213,58 @@ function PasswordSignIn() {
   );
 }
 
-function SendVerification({ user }: { user: User }) {
-  const [state, setState] = useState<"idle" | "sent" | "error">("idle");
+function SendVerification({ user, onConfirmed }: { user: User; onConfirmed: () => void }) {
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function send() {
+    setBusy(true);
+    setError("");
+    try {
+      await sendVerificationEmail(user);
+      setSent(true);
+    } catch (err) {
+      setError(authErrorMessage(err, "Couldn't send the confirmation email."));
+    }
+    setBusy(false);
+  }
+
+  // After the link is opened in another tab: refresh the account so the new "confirmed" state
+  // reaches the token the rules check, without signing out.
+  async function recheck() {
+    setBusy(true);
+    setError("");
+    try {
+      await user.reload();
+      if (!user.emailVerified) {
+        setError("Not confirmed yet. Open the link in the email first (check Spam and Promotions), then press this again.");
+      } else {
+        await user.getIdToken(true);
+        onConfirmed();
+      }
+    } catch (err) {
+      setError(authErrorMessage(err, "Couldn't check your account."));
+    }
+    setBusy(false);
+  }
+
   return (
-    <div className="flex flex-col items-center gap-2">
-      <Button
-        disabled={state === "sent"}
-        onClick={() =>
-          sendVerificationEmail(user).then(
-            () => setState("sent"),
-            () => setState("error"),
-          )
-        }
-      >
-        {state === "sent" ? "Email sent" : "Send confirmation email"}
-      </Button>
-      {state === "error" ? <p className="txt-small text-ui-fg-error">Couldn&apos;t send it. Wait a minute and try again.</p> : null}
+    <div className="flex flex-col items-center gap-3">
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button disabled={busy || sent} onClick={() => void send()}>
+          {sent ? "Email sent" : "Send confirmation email"}
+        </Button>
+        <Button variant="secondary" disabled={busy} onClick={() => void recheck()}>
+          I&apos;ve confirmed it
+        </Button>
+      </div>
+      {sent ? <p className="max-w-md txt-small text-ui-fg-subtle">Sent to {user.email}. Check Spam and Promotions too.</p> : null}
+      {error ? (
+        <p role="alert" className="max-w-md txt-small text-ui-fg-error">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
