@@ -1,4 +1,16 @@
-import { connectAuthEmulator, getAuth, GoogleAuthProvider, signInWithCredential, signInWithPopup, signOut, type Auth, type User } from "firebase/auth";
+import {
+  connectAuthEmulator,
+  getAuth,
+  GoogleAuthProvider,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithCredential,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  type Auth,
+  type User,
+} from "firebase/auth";
 import {
   collection,
   doc,
@@ -20,7 +32,8 @@ import { AUTH_EMULATOR_URL, firebaseApp, websiteDb } from "@/lib/firebase";
 
 /*
  * Admin panel data access (only loaded on /admin). Who may do what is enforced by firestore.rules,
- * not here: signed in with Google, a verified email, and a document for that email in "admins".
+ * not here: signed in (Google, or email and password), a verified email, and a document for that
+ * email in "admins".
  */
 
 let auth: Auth | undefined;
@@ -43,6 +56,27 @@ export async function signIn() {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   await signInWithPopup(adminAuth(), provider);
+}
+
+/**
+ * Email and password sign-in. Accounts are created by the owner in the Firebase console
+ * (Authentication → Users); sign-up from the site is turned off there (README → Admin panel).
+ */
+export async function signInWithPassword(email: string, password: string) {
+  await signInWithEmailAndPassword(adminAuth(), email.trim(), password);
+}
+
+/**
+ * Emails a link for setting a new password. Completing it also marks the email as verified, which
+ * the rules require. Firebase sends the email only if the account exists, and says nothing either way.
+ */
+export async function sendSetPasswordEmail(email: string) {
+  await sendPasswordResetEmail(adminAuth(), email.trim(), { url: `${window.location.origin}/admin` });
+}
+
+/** For a signed-in account whose email isn't verified yet. */
+export async function sendVerificationEmail(user: User) {
+  await sendEmailVerification(user, { url: `${window.location.origin}/admin` });
 }
 
 export function signOutAdmin() {
