@@ -21,7 +21,7 @@ type Form = {
 
 export const FormContext = createContext<Form | null>(null);
 
-export function getIn(obj: unknown, path: Path): unknown {
+function getIn(obj: unknown, path: Path): unknown {
   return path.reduce<unknown>((o, k) => (o == null ? undefined : (o as Record<string | number, unknown>)[k]), obj);
 }
 
