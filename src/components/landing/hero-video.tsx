@@ -8,8 +8,9 @@ import { useEffect, useRef } from "react";
  * The markup ships with preload="none" and no autoplay, so the static HTML shows only the poster
  * and the video never holds up first paint. After hydration the clip starts only when all of these hold:
  *  - the visitor hasn't asked for reduced motion,
- *  - the screen is at least 640px wide (phones keep the poster to save data and battery),
  *  - Save-Data isn't on.
+ * Phones play it too: the clip is about 1.4 MB, and iOS Low Power Mode or a data saver still keeps
+ * the poster (play() is refused, see below).
  * It pauses while the hero is off screen or the tab is hidden, and stops again if reduced motion is
  * switched on.
  *
@@ -20,7 +21,7 @@ import { useEffect, useRef } from "react";
  * refuses autoplay outright, the poster stays until the tab is shown again, and repeated refusals are
  * capped so it never loops play/pause.
  */
-const PLAY_QUERY = "(prefers-reduced-motion: no-preference) and (min-width: 640px)";
+const PLAY_QUERY = "(prefers-reduced-motion: no-preference)";
 /** Back-to-back resumes allowed after outside pauses, before waiting for the tab to be shown again. */
 const MAX_RESUMES = 3;
 
