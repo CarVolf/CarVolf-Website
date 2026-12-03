@@ -143,9 +143,18 @@ https://carvolf-garage.web.app/admin edits all the text on the home page: hero, 
 - Fixed by the design and not editable: the number of roles (4), facts (4), steps (6), feature bands (6, each with its own product screen in code) and plans (4, linked to the dashboard's plan codes), the product screens, the photos themselves (pick from the six in `public/media/photos`), the video and the colours. Icons are picked from the list in `src/content/icons.ts`.
 - New fields added to the schema later come from `defaults.ts` until someone edits them, so older saved content keeps working.
 
-**Who can sign in.** Sign in with Google. Only addresses on the allow-list can publish or read enquiries; `firestore.rules` enforces this, not the page.
-- **Add an admin:** Firebase console → Firestore → database `website` → collection `admins` → add a document whose **ID is the Google email address in lower case** (no fields needed). Remove the document to remove the admin. Nobody can change this list from the website.
-- **One-time setup:** Firebase console → Authentication → Sign-in method → enable **Google**. Under Authentication → Settings → Authorized domains, make sure `carvolf-garage.web.app` (and any custom domain the site uses) is listed.
+**Who can sign in.** With Google, or with an email and password. Either way, only addresses on the allow-list with a confirmed email can publish or read enquiries; `firestore.rules` enforces this, not the page.
+- **Add an admin:** Firebase console → Firestore → database `website` → collection `admins` → add a document whose **ID is the email address in lower case** (the console wants one field; add any, e.g. `note` = `admin`, the rules don't read it). Remove the document to remove the admin. Nobody can change this list from the website.
+- **Google sign-in (one-time setup):** Authentication → Sign-in method → enable **Google**. Under Authentication → Settings → Authorized domains, make sure `carvolf-garage.web.app` (and any custom domain the site uses) is listed.
+- **Email and password (one-time setup):**
+  1. Authentication → Sign-in method → enable **Email/Password** (leave "Email link" off).
+  2. Authentication → Settings → User actions → **untick "Enable create (sign-up)"**, so nobody can create an account from the site. Accounts are then created only in the console.
+- **Give someone a password login:**
+  1. Authentication → Users → **Add user**: their email, and any long random password (they never need it; don't send it to them).
+  2. Add their email to `admins` as above.
+  3. They open `/admin`, type their email and press **Set or reset password**. Firebase emails them a link where they choose their own password. Completing it also confirms their email, which the rules require; until then the admin says "Confirm your email address first".
+  4. They sign in with that email and password. Forgotten passwords use the same link.
+- The emails come from Firebase's default sender (noreply@carvolf-garage.firebaseapp.com); the text can be changed under Authentication → Templates. Ask them to check spam the first time.
 
 **Safety nets.**
 - Each publish has a version number. The rules accept only the next number, so if two people edit at once, the second publish is refused instead of overwriting the first, and the admin says who published.
@@ -163,7 +172,7 @@ NEXT_PUBLIC_FIREBASE_EMULATORS=1 npm run build
 npx -y serve@14.2.4 out -l 3204
 ```
 
-Add an admin to the emulator (`curl -X PATCH -H "Authorization: Bearer owner" -H "Content-Type: application/json" -d '{"fields":{}}' http://127.0.0.1:8080/v1/projects/carvolf-garage/databases/website/documents/admins/admin@example.com`), open http://localhost:3204/admin and sign in as that address (emulator builds ask for an email instead of opening Google). Never deploy an emulator build: run a normal `npm run build` before deploying.
+Add an admin to the emulator (`curl -X PATCH -H "Authorization: Bearer owner" -H "Content-Type: application/json" -d '{"fields":{}}' http://127.0.0.1:8080/v1/projects/carvolf-garage/databases/website/documents/admins/admin@example.com`), open http://localhost:3204/admin and sign in as that address (in emulator builds, Sign in with Google asks for an email instead of opening Google). To test a password login, create the account in the emulator (`curl -X POST -H "Authorization: Bearer owner" -H "Content-Type: application/json" -d '{"email":"admin@example.com","password":"any-password"}' http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/carvolf-garage/accounts`); set-password links appear at http://127.0.0.1:9099/emulator/v1/projects/carvolf-garage/oobCodes instead of being emailed. Never deploy an emulator build: run a normal `npm run build` before deploying.
 
 **Limits to know.**
 - Each page view makes one Firestore read for `content/live`. The free Spark plan includes 50,000 reads a day, shared with the admin; past that, the page keeps the content built into it until the quota resets. Redeploy after big edits so the baked copy is current.
