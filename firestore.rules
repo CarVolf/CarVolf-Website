@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ===============================================================
-// CarVolf website: enquiries database (Firestore database "website")
+// CarVolf website database (Firestore database "website"): enquiries and page content
 // ===============================================================
 //
 // Assumed data model
@@ -26,10 +26,27 @@ rules_version = '2';
 //   - plan: "Free" | "Professional" | "Business" | "Enterprise" | "Not sure"
 //   - demoTime: "" | "Morning" | "Afternoon" | "Evening"
 //
+// Collection: admins (the admin panel's allow-list)
+// Document ID: the admin's Google email address, in lower case. No fields needed.
+//   Added and removed by the owner in the Firebase console only; no client can write it.
+//
+// Document: content/live (the published page content, edited at /admin)
+// Collection: contentHistory (a copy of every publish, auto IDs)
+// Fields (exactly these):
+//   - json: string, 1-300,000 chars (checked against src/content/schema.ts by the site)
+//   - version: int; content/live starts at 1 and each publish adds exactly 1
+//   - updatedAt: timestamp, must equal the server time of the write
+//   - updatedBy: string, must equal the signed-in admin's email
+//
 // Access
-//   - Visitors to the public website (no sign-in) may CREATE one valid enquiry.
-//   - Nobody may read, update or delete through the client SDKs. The team reads entries in
-//     the Firebase console (or with the Admin SDK), which these rules do not govern.
+//   - Visitors (no sign-in) may CREATE one valid enquiry, and GET content/live.
+//   - Admins (signed in with Google, verified email, listed in admins) may also:
+//       read enquiries (no update or delete),
+//       publish content/live with the next version number, together with its history copy,
+//       read contentHistory.
+//   - A signed-in user may get their own admins entry (to know whether they are an admin).
+//   - Everything else is denied. The Firebase console and the Admin SDK are not governed by
+//     these rules.
 // ===============================================================
 
 service cloud.firestore {
@@ -71,10 +88,59 @@ service cloud.firestore {
         && d.submittedAt == request.time;
     }
 
-    // ---------- Enquiries: create only ----------
+    // ---------- Admins ----------
+    function signedInEmail() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return signedInEmail()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()));
+    }
+
+    match /admins/{email} {
+      allow get: if signedInEmail() && request.auth.token.email.lower() == email;
+      allow list, write: if false;
+    }
+
+    // ---------- Enquiries: visitors create, admins read ----------
     match /enquiries/{enquiryId} {
       allow create: if isValidEnquiry(request.resource.data);
-      allow read, update, delete: if false;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // ---------- Page content ----------
+    function isValidContent(d) {
+      return d.keys().hasOnly(["json", "version", "updatedAt", "updatedBy"])
+        && d.keys().hasAll(["json", "version", "updatedAt", "updatedBy"])
+        && str(d.json, 1, 300000)
+        && d.version is int
+        && d.updatedAt == request.time
+        && d.updatedBy == request.auth.token.email;
+    }
+
+    match /content/{docId} {
+      allow get: if docId == "live";
+      allow list: if false;
+      allow create: if docId == "live" && isAdmin()
+        && isValidContent(request.resource.data)
+        && request.resource.data.version == 1;
+      allow update: if docId == "live" && isAdmin()
+        && isValidContent(request.resource.data)
+        && request.resource.data.version == resource.data.version + 1;
+      allow delete: if false;
+    }
+
+    // A copy of each publish, written in the same batch as content/live (same version).
+    match /contentHistory/{entryId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && isValidContent(request.resource.data)
+        && getAfter(/databases/$(database)/documents/content/live).data.version == request.resource.data.version
+        && getAfter(/databases/$(database)/documents/content/live).data.json == request.resource.data.json;
+      allow update, delete: if false;
     }
 
     // ---------- Everything else: denied ----------
