@@ -1110,3 +1110,12 @@ main {
     translate: 0 -0.35em;
   }
 }
+
+/* "Coming soon" toast in the download section (home-page.tsx → DownloadApp). */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+.toast-in { animation: toast-in 200ms var(--ease-standard, ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .toast-in { animation: none; }
+}

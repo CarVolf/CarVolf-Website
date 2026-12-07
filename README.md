@@ -211,6 +211,17 @@ Spam filters in the browser: a hidden field bots fill in, a minimum fill time of
 - The contact form and the public `content/live` read can't be rate-limited per visitor by rules. On the free plan, abuse can use up the daily quota (the page then falls back to its built-in content) but can't run up a bill. Firebase App Check (reCAPTCHA) is the next step if spam appears.
 - `npm audit` reports `@grpc/grpc-js` (high) through `firebase`. It is used only by the server-side Firestore SDK; this site uses the Lite SDK and REST, so it is neither bundled nor run. npm's suggested fix downgrades Firebase to v9, so it's left as is until Firebase updates it.
 
+## Android app download
+
+The "Download the App" section (`#download`, after Pricing, plus an "Android App" footer link) offers the Android APK. Firebase Hosting serves the file from this site at `/downloads/carvolf-garage.apk`, so the CSP needs no change. Settings are in `src/config/android-app.ts`; the build reads the APK itself (`src/lib/android-apk.ts`) to show its size and SHA-256.
+
+- **The APK isn't committed** (`.gitignore`): binaries would grow the repo with every release. Before each build, copy the signed release APK to `public/downloads/carvolf-garage.apk`.
+- **Empty `version` means "coming soon":** the section still shows, and the button pops a toast instead of downloading (no size or checksum line). With a version set, `npm run build` fails if the APK is missing, so a deploy from a fresh checkout or another worktree can't ship a dead link.
+- **New release:** copy the new APK over the old one, set `version` (and `minAndroid` if its minSdk changed), then build and deploy as usual. Keep the file name: links people have shared keep working. `Cache-Control: no-cache` (all paths) means visitors get the new file straight away.
+- `firebase.json` sends the APK as `application/vnd.android.package-archive` with `Content-Disposition: attachment` (needed because `nosniff` is on) and `X-Robots-Tag: noindex`.
+- **Spark quota risk.** The free plan allows about 360 MB of Hosting transfer a day, shared by the whole site. Every download counts the full APK size: a 30 MB APK uses it up after about a dozen downloads. Past the limit Firebase disables the **whole website**, not just the download, until the quota resets. Keep the APK small (release build, R8/minify, ABI splits or an App Bundle-derived universal APK), watch **Hosting → Usage** in the console, and move to the Blaze plan (10 GB/month at no cost, then $0.15/GB; set a budget alert) once downloads grow. Nothing here can rate-limit downloads per visitor.
+- **Trust.** Visitors must allow installs from their browser. Sign every APK with the same release key, or Android refuses to update over an older install.
+
 ## Hosting (Firebase Hosting)
 
 Project `carvolf-garage`, site https://carvolf-garage.web.app, on the free Spark plan. `next build` writes the static site to `out/`; Firebase Hosting serves it with the security headers in `firebase.json`.

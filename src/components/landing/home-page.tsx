@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Clock, Mail, MapPin, MessageCircle, Phone, Tablet } from "lucide-react";
+import { ArrowRight, Check, Clock, Download, Mail, MapPin, MessageCircle, Phone, Tablet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { EnquiryForm } from "@/components/landing/enquiry-form";
@@ -27,6 +27,7 @@ import { appLink, isShown, whatsappLink } from "@/config/site";
 import { ICONS } from "@/content/icons";
 import { fetchPublished, type Published } from "@/content/live";
 import type { SiteContent } from "@/content/schema";
+import type { AndroidDownload } from "@/lib/android-apk";
 import { cn } from "@/lib/utils";
 
 /** Accent tones (globals.css), one per feature band. */
@@ -176,6 +177,102 @@ function FeatureRow({
   );
 }
 
+/** Steps under the download button: what a visitor sees when installing an APK from the browser. */
+const INSTALL_STEPS = [
+  "Tap Download on your Android phone.",
+  "Open the file. If Android asks, allow installs from your browser.",
+  "Open CarVolf Garage and sign in with your garage account.",
+];
+
+/** How long the "coming soon" toast stays up. */
+const TOAST_MS = 4000;
+
+/*
+ * "Download the App": the Android APK, served from this site by Firebase Hosting
+ * (src/config/android-app.ts, src/lib/android-apk.ts). Until an APK is configured (`android` is
+ * null) the section still shows, and the button shows a "coming soon" toast instead of downloading.
+ */
+function DownloadApp({ android }: { android: AndroidDownload | null }) {
+  const [toast, setToast] = useState(false);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(false), TOAST_MS);
+    return () => clearTimeout(t);
+  }, [toast]);
+  const label = (
+    <>
+      <Download aria-hidden />
+      <RollLabel>Download for Android</RollLabel>
+    </>
+  );
+  return (
+    <section id="download" aria-labelledby="download-title" className="tone-green hairline-t border-ui-border-base bg-ui-bg-subtle py-16 sm:py-24">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 md:px-8 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+        <div className="flex min-w-0 flex-col gap-8">
+          <SectionIntro
+            id="download-title"
+            tone="tone-green"
+            eyebrow="Android App"
+            title="Your garage, in your pocket"
+            highlight="in your pocket"
+            body="Check vehicles in, update job cards and approve estimates from the workshop floor. Download the CarVolf Garage app for Android."
+          />
+          <div className="flex flex-col gap-3" {...reveal(100)}>
+            <div>
+              {android ? (
+                <a href={android.href} download className={buttonVariants({ size: "large" })}>
+                  {label}
+                </a>
+              ) : (
+                <button type="button" onClick={() => setToast(true)} className={buttonVariants({ size: "large" })}>
+                  {label}
+                </button>
+              )}
+            </div>
+            {android ? (
+              <p className="txt-compact-small text-ui-fg-subtle">
+                Version {android.version} · {android.size} · Android {android.minAndroid} or later
+              </p>
+            ) : null}
+          </div>
+          <ol data-stagger="" className="flex flex-col gap-3">
+            {INSTALL_STEPS.map((s, i) => (
+              <li key={i} style={idx(i)} className="flex gap-3 txt-medium text-ui-fg-base">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full hairline border-(--tone-border) bg-(--tone-bg) txt-compact-xsmall-plus txt-numeric text-(--tone-fg)">
+                  {i + 1}
+                </span>
+                {s}
+              </li>
+            ))}
+          </ol>
+          {android ? (
+            <details className="txt-compact-small text-ui-fg-muted">
+              <summary className="cursor-pointer">Verify the download (SHA-256)</summary>
+              <code className="mt-2 block break-all font-mono txt-compact-xsmall text-ui-fg-subtle">{android.sha256}</code>
+            </details>
+          ) : null}
+        </div>
+        <div className="relative flex justify-center" {...reveal(150)}>
+          <div aria-hidden className="tone-glow pointer-events-none absolute -inset-10" />
+          <div className="parallax relative w-full max-w-[280px]">
+            <PhoneFrame>
+              <CheckInMock />
+            </PhoneFrame>
+          </div>
+        </div>
+      </div>
+      {/* The live region is always in the page, so screen readers announce the message when it appears. */}
+      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-6 z-40 flex justify-center">
+        {toast ? (
+          <p className="toast-in glass pointer-events-auto max-w-sm rounded-[14px] px-5 py-3 text-center txt-compact-medium text-ui-fg-base shadow-elevation-flyout">
+            The Android app is coming soon. Book a demo and we&apos;ll let you know when it&apos;s ready.
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
 function ModuleIcon({ name, className }: { name: keyof typeof ICONS; className?: string }) {
   const Icon = ICONS[name];
   return <Icon aria-hidden className={className} />;
@@ -186,7 +283,7 @@ function ModuleIcon({ name, className }: { name: keyof typeof ICONS; className?:
  * Firestore for the published content once and switches to it if it is newer (saved in the admin
  * panel since the last deploy). If that request fails, the baked content stays.
  */
-export function HomePage({ initial }: { initial: Published }) {
+export function HomePage({ initial, android }: { initial: Published; android: AndroidDownload | null }) {
   const [published, setPublished] = useState(initial);
   useEffect(() => {
     let cancelled = false;
@@ -201,10 +298,10 @@ export function HomePage({ initial }: { initial: Published }) {
       cancelled = true;
     };
   }, [initial.version]);
-  return <Home content={published.content} />;
+  return <Home content={published.content} android={android} />;
 }
 
-function Home({ content: c }: { content: SiteContent }) {
+function Home({ content: c, android }: { content: SiteContent; android: AndroidDownload | null }) {
   const { business, hero } = c;
   return (
     <>
@@ -440,6 +537,8 @@ function Home({ content: c }: { content: SiteContent }) {
           <p className="text-center txt-compact-small text-ui-fg-muted">Prices per garage, including {c.pricing.gstRate}% GST.</p>
         </section>
 
+        <DownloadApp android={android} />
+
         {/* FAQ */}
         <section id="faq" className="mx-auto grid max-w-7xl gap-8 px-4 pb-16 sm:gap-10 sm:pb-28 md:px-8 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
           <SectionIntro eyebrow={c.faq.eyebrow} title={c.faq.title} highlight={c.faq.highlight} body={c.faq.body} />
@@ -558,6 +657,11 @@ function Home({ content: c }: { content: SiteContent }) {
                   </a>
                 </li>
               ))}
+              <li>
+                <a href="#download" className="inline-flex min-h-11 items-center txt-compact-small underline-offset-4 hover:underline sm:min-h-0">
+                  Android App
+                </a>
+              </li>
               <li>
                 <a href={appLink(business)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center txt-compact-small underline-offset-4 hover:underline sm:min-h-0">
                   Garage Login<span className="sr-only"> (opens in a new tab)</span>
