@@ -194,6 +194,9 @@ const TOAST_MS = 4000;
  */
 function DownloadApp({ android }: { android: SiteContent["android"] }) {
   const href = appDownloadUrl(android.link);
+  // GitHub sends the file straight away, so the visitor stays on this page. Drive shows its own
+  // warning page before an APK, which gets a new tab.
+  const startsAtOnce = href?.startsWith("https://github.com/");
   const [toast, setToast] = useState(false);
   useEffect(() => {
     if (!toast) return;
@@ -221,7 +224,7 @@ function DownloadApp({ android }: { android: SiteContent["android"] }) {
           <div className="flex flex-col gap-3" {...reveal(100)}>
             <div>
               {href ? (
-                <a href={href} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "large" })}>
+                <a href={href} {...(startsAtOnce ? {} : { target: "_blank", rel: "noopener noreferrer" })} className={buttonVariants({ size: "large" })}>
                   {label}
                 </a>
               ) : (

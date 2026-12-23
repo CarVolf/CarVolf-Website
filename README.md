@@ -223,7 +223,8 @@ The "Download the App" section (`#download`, after Pricing, plus an "Android App
 
 - **Accepted links** (`src/content/app-link.ts`): a Drive link to a file, turned into a direct download, or a GitHub release asset ending in `.apk`. Anything else is refused by the schema.
 - **Empty link means "coming soon":** the section still shows, and the button pops a toast.
-- **Drive limits.** Google may show its own warning page before the download, and can block a file for about a day after many downloads. If that happens, move to a GitHub release: publish the new link, no code change.
+- **To start the download on click, use a GitHub release.** Google shows its own warning page before an APK on Drive, and there is no supported way to skip it. A GitHub release link downloads at once, in the same tab.
+- **Drive limits.** Google can also block a file for about a day after many downloads. If that happens, move to a GitHub release: publish the new link, no code change.
 - **Don't host the APK on Firebase Hosting.** The free plan allows about 360 MB of transfer a day for the whole site, so a dozen downloads of a 30 MB file could take the website offline.
 - **Trust.** Visitors must allow installs from their browser. Sign every APK with the same release key, or Android refuses to update over an older install.
 
