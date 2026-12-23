@@ -181,7 +181,7 @@ function FeatureRow({
 const INSTALL_STEPS = [
   "Tap Download on your Android phone.",
   "Open the file. If Android asks, allow installs from your browser.",
-  "Open CarVolf Garage and sign in with your garage account.",
+  "Open CarVolf BMS and sign in with your garage account.",
 ];
 
 /** How long the "coming soon" toast stays up. */
@@ -216,7 +216,7 @@ function DownloadApp({ android }: { android: SiteContent["android"] }) {
             eyebrow="Android App"
             title="Your garage, in your pocket"
             highlight="in your pocket"
-            body="Check vehicles in, update job cards and approve estimates from the workshop floor. Download the CarVolf Garage app for Android."
+            body="Check vehicles in, update job cards and approve estimates from the workshop floor. Download the CarVolf BMS app for Android."
           />
           <div className="flex flex-col gap-3" {...reveal(100)}>
             <div>
