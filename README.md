@@ -133,7 +133,7 @@ The built-in contact details are in `src/config/site.ts`, and everything else on
 
 ## Admin panel (`/admin`)
 
-https://carvolf-garage.web.app/admin edits all the text on the home page: hero, facts, How It Works, the six feature bands (text, photo choice, chips), modules, pricing and plans, FAQ, call to action, contact section, business details and the search listing. It also lists Book a Demo enquiries (with CSV download) and keeps the history of every publish.
+https://carvolf-garage.web.app/admin edits all the text on the home page: hero, facts, How It Works, the six feature bands (text, photo choice, chips), modules, pricing and plans, the Android app link, FAQ, call to action, contact section, business details and the search listing. It also lists Book a Demo enquiries (with CSV download) and keeps the history of every publish.
 
 **How content reaches the page.** All page content is one JSON document, `content/live`, in the `website` Firestore database, checked against `src/content/schema.ts`.
 - **Publish** in the admin saves it, and it shows on the live site straight away: after load, the page fetches `content/live` once (Firestore REST, no SDK) and switches to it if its version is newer than the copy built into the page.
@@ -213,13 +213,18 @@ Spam filters in the browser: a hidden field bots fill in, a minimum fill time of
 
 ## Android app download
 
-The "Download the App" section (`#download`, after Pricing, plus an "Android App" footer link) offers the Android APK. Firebase Hosting serves the file from this site at `/downloads/carvolf-garage.apk`, so the CSP needs no change. Settings are in `src/config/android-app.ts`; the build reads the APK itself (`src/lib/android-apk.ts`) to show its size and SHA-256.
+The "Download the App" section (`#download`, after Pricing, plus an "Android App" footer link) offers the Android APK. The file is hosted on Google Drive or GitHub Releases, and its link, version, oldest Android and size are set in the admin panel (**Android App**), so a new release needs no deploy.
 
-- **The APK isn't committed** (`.gitignore`): binaries would grow the repo with every release. Before each build, copy the signed release APK to `public/downloads/carvolf-garage.apk`.
-- **Empty `version` means "coming soon":** the section still shows, and the button pops a toast instead of downloading (no size or checksum line). With a version set, `npm run build` fails if the APK is missing, so a deploy from a fresh checkout or another worktree can't ship a dead link.
-- **New release:** copy the new APK over the old one, set `version` (and `minAndroid` if its minSdk changed), then build and deploy as usual. Keep the file name: links people have shared keep working. `Cache-Control: no-cache` (all paths) means visitors get the new file straight away.
-- `firebase.json` sends the APK as `application/vnd.android.package-archive` with `Content-Disposition: attachment` (needed because `nosniff` is on) and `X-Robots-Tag: noindex`.
-- **Spark quota risk.** The free plan allows about 360 MB of Hosting transfer a day, shared by the whole site. Every download counts the full APK size: a 30 MB APK uses it up after about a dozen downloads. Past the limit Firebase disables the **whole website**, not just the download, until the quota resets. Keep the APK small (release build, R8/minify, ABI splits or an App Bundle-derived universal APK), watch **Hosting → Usage** in the console, and move to the Blaze plan (10 GB/month at no cost, then $0.15/GB; set a budget alert) once downloads grow. Nothing here can rate-limit downloads per visitor.
+**Release a new version (Google Drive):**
+1. Upload the signed release APK. For an update, right-click the existing file → **Manage versions** → upload, so the link stays the same.
+2. Share → General access → **Anyone with the link** (Viewer). Share only the file, not its folder.
+3. In `/admin` → Android App, paste the link, set the version and size, and publish.
+4. Download it once on a phone that isn't signed in to the owner's Google account.
+
+- **Accepted links** (`src/content/app-link.ts`): a Drive link to a file, turned into a direct download, or a GitHub release asset ending in `.apk`. Anything else is refused by the schema.
+- **Empty link means "coming soon":** the section still shows, and the button pops a toast.
+- **Drive limits.** Google may show its own warning page before the download, and can block a file for about a day after many downloads. If that happens, move to a GitHub release: publish the new link, no code change.
+- **Don't host the APK on Firebase Hosting.** The free plan allows about 360 MB of transfer a day for the whole site, so a dozen downloads of a 30 MB file could take the website offline.
 - **Trust.** Visitors must allow installs from their browser. Sign every APK with the same release key, or Android refuses to update over an older install.
 
 ## Hosting (Firebase Hosting)

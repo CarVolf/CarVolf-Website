@@ -224,6 +224,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       },
     ],
   },
+  android: { link: "", version: "", minAndroid: "8.0", size: "" },
   faq: {
     eyebrow: "FAQ",
     title: "Questions Garages Ask",

@@ -64,23 +64,6 @@
             "value": "noindex, nofollow"
           }
         ]
-      },
-      {
-        "source": "/downloads/*.apk",
-        "headers": [
-          {
-            "key": "Content-Type",
-            "value": "application/vnd.android.package-archive"
-          },
-          {
-            "key": "Content-Disposition",
-            "value": "attachment"
-          },
-          {
-            "key": "X-Robots-Tag",
-            "value": "noindex"
-          }
-        ]
       }
     ]
   },

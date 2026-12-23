@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { HomePage } from "@/components/landing/home-page";
 import { BUILT_IN, fetchPublished, type Published } from "@/content/live";
-import { loadAndroidDownload } from "@/lib/android-apk";
 
 /*
  * Runs once, at build time (static export). Bakes the content published from the admin panel into
@@ -32,5 +31,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  return <HomePage initial={await publishedAtBuild} android={loadAndroidDownload()} />;
+  return <HomePage initial={await publishedAtBuild} />;
 }

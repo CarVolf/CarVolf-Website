@@ -19,5 +19,5 @@ firebase-debug*.log
 # Firebase emulator logs
 *-debug.log
 
-# Android release APK served from /downloads (README → Android app download): copied in before a build, never committed
-public/downloads/*.apk
+# Android release APKs live on Google Drive or GitHub (README → Android app download), never in the repo
+*.apk

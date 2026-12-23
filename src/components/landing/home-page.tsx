@@ -24,10 +24,10 @@ import { idx, Marquee, RollLabel, ShimmerText } from "@/components/landing/motio
 import { NAV, SiteHeader } from "@/components/landing/site-header";
 import { buttonVariants } from "@/components/ui/button";
 import { appLink, isShown, whatsappLink } from "@/config/site";
+import { appDownloadUrl } from "@/content/app-link";
 import { ICONS } from "@/content/icons";
 import { fetchPublished, type Published } from "@/content/live";
 import type { SiteContent } from "@/content/schema";
-import type { AndroidDownload } from "@/lib/android-apk";
 import { cn } from "@/lib/utils";
 
 /** Accent tones (globals.css), one per feature band. */
@@ -188,11 +188,12 @@ const INSTALL_STEPS = [
 const TOAST_MS = 4000;
 
 /*
- * "Download the App": the Android APK, served from this site by Firebase Hosting
- * (src/config/android-app.ts, src/lib/android-apk.ts). Until an APK is configured (`android` is
- * null) the section still shows, and the button shows a "coming soon" toast instead of downloading.
+ * "Download the App": the Android APK, hosted on Google Drive or GitHub and set in the admin panel
+ * (README → Android app download). Until a link is published the section still shows, and the
+ * button shows a "coming soon" toast instead of downloading.
  */
-function DownloadApp({ android }: { android: AndroidDownload | null }) {
+function DownloadApp({ android }: { android: SiteContent["android"] }) {
+  const href = appDownloadUrl(android.link);
   const [toast, setToast] = useState(false);
   useEffect(() => {
     if (!toast) return;
@@ -219,8 +220,8 @@ function DownloadApp({ android }: { android: AndroidDownload | null }) {
           />
           <div className="flex flex-col gap-3" {...reveal(100)}>
             <div>
-              {android ? (
-                <a href={android.href} download className={buttonVariants({ size: "large" })}>
+              {href ? (
+                <a href={href} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "large" })}>
                   {label}
                 </a>
               ) : (
@@ -229,9 +230,9 @@ function DownloadApp({ android }: { android: AndroidDownload | null }) {
                 </button>
               )}
             </div>
-            {android ? (
+            {href ? (
               <p className="txt-compact-small text-ui-fg-subtle">
-                Version {android.version} · {android.size} · Android {android.minAndroid} or later
+                {[`Version ${android.version}`, android.size, android.minAndroid && `Android ${android.minAndroid} or later`].filter(Boolean).join(" · ")}
               </p>
             ) : null}
           </div>
@@ -245,12 +246,6 @@ function DownloadApp({ android }: { android: AndroidDownload | null }) {
               </li>
             ))}
           </ol>
-          {android ? (
-            <details className="txt-compact-small text-ui-fg-muted">
-              <summary className="cursor-pointer">Verify the download (SHA-256)</summary>
-              <code className="mt-2 block break-all font-mono txt-compact-xsmall text-ui-fg-subtle">{android.sha256}</code>
-            </details>
-          ) : null}
         </div>
         <div className="relative flex justify-center" {...reveal(150)}>
           <div aria-hidden className="tone-glow pointer-events-none absolute -inset-10" />
@@ -283,7 +278,7 @@ function ModuleIcon({ name, className }: { name: keyof typeof ICONS; className?:
  * Firestore for the published content once and switches to it if it is newer (saved in the admin
  * panel since the last deploy). If that request fails, the baked content stays.
  */
-export function HomePage({ initial, android }: { initial: Published; android: AndroidDownload | null }) {
+export function HomePage({ initial }: { initial: Published }) {
   const [published, setPublished] = useState(initial);
   useEffect(() => {
     let cancelled = false;
@@ -298,10 +293,10 @@ export function HomePage({ initial, android }: { initial: Published; android: An
       cancelled = true;
     };
   }, [initial.version]);
-  return <Home content={published.content} android={android} />;
+  return <Home content={published.content} />;
 }
 
-function Home({ content: c, android }: { content: SiteContent; android: AndroidDownload | null }) {
+function Home({ content: c }: { content: SiteContent }) {
   const { business, hero } = c;
   return (
     <>
@@ -537,7 +532,7 @@ function Home({ content: c, android }: { content: SiteContent; android: AndroidD
           <p className="text-center txt-compact-small text-ui-fg-muted">Prices per garage, including {c.pricing.gstRate}% GST.</p>
         </section>
 
-        <DownloadApp android={android} />
+        <DownloadApp android={c.android} />
 
         {/* FAQ */}
         <section id="faq" className="mx-auto grid max-w-7xl gap-8 px-4 pb-16 sm:gap-10 sm:pb-28 md:px-8 lg:grid-cols-[1fr_1.6fr] lg:gap-20">

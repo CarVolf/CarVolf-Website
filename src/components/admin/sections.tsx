@@ -223,6 +223,29 @@ export function PricingSection() {
   );
 }
 
+export function AndroidSection() {
+  const p = ["android"];
+  return (
+    <Group
+      title="Android App"
+      description="The Download the App section. Upload the APK to Google Drive (or a GitHub release), then paste its link here. Visitors get the new link as soon as you publish."
+    >
+      <TextField
+        path={[...p, "link"]}
+        label="Download link"
+        hint="In Drive: Share → General access → Anyone with the link → Copy link. Leave empty to show a coming soon message."
+        placeholder="https://drive.google.com/file/d/…/view"
+        max={400}
+      />
+      <div className="grid items-start gap-4 sm:grid-cols-3">
+        <TextField path={[...p, "version"]} label="App version" placeholder="1.0.0" max={20} />
+        <TextField path={[...p, "minAndroid"]} label="Oldest Android" placeholder="8.0" max={10} />
+        <TextField path={[...p, "size"]} label="File size" placeholder="24.6 MB" max={20} />
+      </div>
+    </Group>
+  );
+}
+
 export function FaqSection() {
   const p = ["faq"];
   return (

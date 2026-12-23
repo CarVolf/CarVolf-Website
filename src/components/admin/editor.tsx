@@ -7,6 +7,7 @@ import { EnquiriesPanel } from "@/components/admin/enquiries";
 import { FormContext, setIn, type Path } from "@/components/admin/fields";
 import { HistoryPanel } from "@/components/admin/history";
 import {
+  AndroidSection,
   BusinessSection,
   ContactSection,
   CtaSection,
@@ -31,6 +32,7 @@ const SECTIONS = [
   { id: "features", label: "Features", group: "content", render: () => <FeaturesSection /> },
   { id: "modules", label: "Modules", group: "content", render: () => <ModulesSection /> },
   { id: "pricing", label: "Pricing", group: "content", render: () => <PricingSection /> },
+  { id: "android", label: "Android App", group: "content", render: () => <AndroidSection /> },
   { id: "faq", label: "FAQ", group: "content", render: () => <FaqSection /> },
   { id: "cta", label: "Call to Action", group: "content", render: () => <CtaSection /> },
   { id: "contact", label: "Contact", group: "content", render: () => <ContactSection /> },

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { appDownloadUrl } from "@/content/app-link";
 import { ICON_NAMES } from "@/content/icons";
 
 /*
@@ -13,7 +14,7 @@ import { ICON_NAMES } from "@/content/icons";
  * product screen, which is code) and four plans (their codes link to the dashboard).
  *
  * Text is rendered as plain text by React, never as HTML. Links are limited to https, mailto, tel
- * and wa.me, built from checked values.
+ * and wa.me, built from checked values. The Android app link must be on Google Drive or GitHub.
  */
 
 const text = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters.`);
@@ -72,6 +73,20 @@ const plan = z.object({
   includes: z.array(required(80)).max(12),
 });
 
+/** The Android app. An empty link keeps the section up with a "coming soon" message on the button. */
+const android = z
+  .object({
+    link: text(400).refine(
+      (v) => v === "" || appDownloadUrl(v) !== null,
+      "Use a Google Drive link to the file (not a folder), or a GitHub release link ending in .apk.",
+    ),
+    version: text(20),
+    minAndroid: text(10),
+    /** As typed, e.g. "24.6 MB". Hidden when empty. */
+    size: text(20),
+  })
+  .refine((a) => a.link === "" || a.version !== "", { path: ["version"], message: "Enter the app's version, e.g. 1.0.0." });
+
 export const contentSchema = z.object({
   business,
   seo: z.object({
@@ -124,6 +139,7 @@ export const contentSchema = z.object({
     yearlyDiscount: z.number().int("Whole percent only.").min(0).max(90),
     plans: z.array(plan).length(4),
   }),
+  android,
   faq: sectionIntro.extend({
     items: z.array(z.object({ q: required(160), a: required(800) })).min(1).max(20),
   }),
