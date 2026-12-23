@@ -24,7 +24,7 @@ import { idx, Marquee, RollLabel, ShimmerText } from "@/components/landing/motio
 import { NAV, SiteHeader } from "@/components/landing/site-header";
 import { buttonVariants } from "@/components/ui/button";
 import { appLink, isShown, whatsappLink } from "@/config/site";
-import { appDownloadUrl } from "@/content/app-link";
+import { appDownloadLink } from "@/content/app-link";
 import { ICONS } from "@/content/icons";
 import { fetchPublished, type Published } from "@/content/live";
 import type { SiteContent } from "@/content/schema";
@@ -193,10 +193,7 @@ const TOAST_MS = 4000;
  * button shows a "coming soon" toast instead of downloading.
  */
 function DownloadApp({ android }: { android: SiteContent["android"] }) {
-  const href = appDownloadUrl(android.link);
-  // GitHub sends the file straight away, so the visitor stays on this page. Drive shows its own
-  // warning page before an APK, which gets a new tab.
-  const startsAtOnce = href?.startsWith("https://github.com/");
+  const link = appDownloadLink(android.link);
   const [toast, setToast] = useState(false);
   useEffect(() => {
     if (!toast) return;
@@ -223,8 +220,8 @@ function DownloadApp({ android }: { android: SiteContent["android"] }) {
           />
           <div className="flex flex-col gap-3" {...reveal(100)}>
             <div>
-              {href ? (
-                <a href={href} {...(startsAtOnce ? {} : { target: "_blank", rel: "noopener noreferrer" })} className={buttonVariants({ size: "large" })}>
+              {link ? (
+                <a {...link} className={buttonVariants({ size: "large" })}>
                   {label}
                 </a>
               ) : (
@@ -233,7 +230,7 @@ function DownloadApp({ android }: { android: SiteContent["android"] }) {
                 </button>
               )}
             </div>
-            {href ? (
+            {link ? (
               <p className="txt-compact-small text-ui-fg-subtle">
                 {[`Version ${android.version}`, android.size, android.minAndroid && `Android ${android.minAndroid} or later`].filter(Boolean).join(" · ")}
               </p>
@@ -309,7 +306,7 @@ function Home({ content: c }: { content: SiteContent }) {
       >
         Skip to content
       </a>
-      <SiteHeader appUrl={appLink(business)} />
+      <SiteHeader appUrl={appLink(business)} appDownload={appDownloadLink(c.android.link)} />
 
       <main id="main">
         {/* Hero: full-bleed garage footage under the floating nav */}

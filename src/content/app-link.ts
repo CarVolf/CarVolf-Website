@@ -36,3 +36,14 @@ export function appDownloadUrl(link: string): string | null {
   if (url.hostname === "github.com" && GITHUB_APK.test(url.pathname)) return `https://github.com${url.pathname}`;
   return null;
 }
+
+/**
+ * Link attributes for a download button, or null when no valid link is set. GitHub sends the file
+ * straight away, so the visitor stays on the page. Drive shows its own warning page before an
+ * APK, which gets a new tab.
+ */
+export function appDownloadLink(link: string) {
+  const href = appDownloadUrl(link);
+  if (!href) return null;
+  return href.startsWith("https://github.com/") ? { href } : { href, target: "_blank", rel: "noopener noreferrer" };
+}

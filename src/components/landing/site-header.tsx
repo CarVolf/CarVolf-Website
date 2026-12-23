@@ -1,4 +1,4 @@
-import { Menu } from "lucide-react";
+import { Download, Menu } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { RollLabel } from "@/components/landing/motion";
 import { buttonVariants } from "@/components/ui/button";
@@ -12,8 +12,12 @@ export const NAV = [
   { href: "#contact", label: "Contact" },
 ];
 
-/** `appUrl`: where Garage Login goes (the dashboard app). */
-export function SiteHeader({ appUrl }: { appUrl: string }) {
+/**
+ * `appUrl`: where Garage Login goes (the dashboard app). `appDownload`: the Android app's link, or
+ * null until one is published; the button then goes to the Download the App section.
+ */
+export function SiteHeader({ appUrl, appDownload }: { appUrl: string; appDownload: { href: string; target?: string; rel?: string } | null }) {
+  const download = appDownload ?? { href: "#download" };
   return (
     // Floats over the hero video as a glass bar, and stays pinned while the page scrolls.
     <header className="fixed inset-x-0 top-0 z-30 px-2 pt-2 sm:px-5 sm:pt-4">
@@ -42,6 +46,11 @@ export function SiteHeader({ appUrl }: { appUrl: string }) {
           <a href={appUrl} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "transparent" }), "hidden sm:inline-flex")}>
             Garage Login<span className="sr-only"> (opens in a new tab)</span>
           </a>
+          {/* Icon only where the bar is tight; below 400px it is in the menu instead. */}
+          <a {...download} aria-label="Download App for Android" title="Download App for Android" className={cn(buttonVariants({ variant: "secondary" }), "hidden px-3 min-[400px]:inline-flex")}>
+            <Download aria-hidden />
+            <span className="hidden md:inline lg:hidden xl:inline">Download App</span>
+          </a>
           <a href="#contact" className={buttonVariants({ variant: "primary" })}>
             <RollLabel>Book a Demo</RollLabel>
           </a>
@@ -66,6 +75,11 @@ export function SiteHeader({ appUrl }: { appUrl: string }) {
                     </a>
                   </li>
                 ))}
+                <li className="sm:hidden">
+                  <a {...download} className="flex h-10 items-center rounded-inner px-3 txt-compact-medium text-ui-fg-base hover:bg-ui-bg-base-hover">
+                    Download App
+                  </a>
+                </li>
                 <li className="sm:hidden">
                   <a href={appUrl} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center rounded-inner px-3 txt-compact-medium text-ui-fg-base hover:bg-ui-bg-base-hover">
                     Garage Login<span className="sr-only"> (opens in a new tab)</span>

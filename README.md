@@ -213,7 +213,7 @@ Spam filters in the browser: a hidden field bots fill in, a minimum fill time of
 
 ## Android app download
 
-The "Download the App" section (`#download`, after Pricing, plus an "Android App" footer link) offers the Android APK. The file is hosted on Google Drive or GitHub Releases, and its link, version, oldest Android and size are set in the admin panel (**Android App**), so a new release needs no deploy.
+The "Download the App" section (`#download`, after Pricing, plus an "Android App" footer link) offers the Android APK. The top bar has the same download button: icon only where space is tight, and in the menu on phones. With no link set it goes to this section. The file is hosted on Google Drive or GitHub Releases, and its link, version, oldest Android and size are set in the admin panel (**Android App**), so a new release needs no deploy.
 
 **Release a new version (Google Drive):**
 1. Upload the signed release APK. For an update, right-click the existing file → **Manage versions** → upload, so the link stays the same.
